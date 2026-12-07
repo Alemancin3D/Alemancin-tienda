@@ -151,7 +151,7 @@
       <div class="p-4 border-b border-zinc-200 bg-[#18171D] text-white flex items-center justify-between">
         <div>
           <h4 class="font-extrabold text-lg">Tu pedido</h4>
-          <p class="text-xs text-zinc-400">20% OFF automático a partir de 10 unidades</p>
+          <p class="text-xs text-zinc-400">20% OFF automático a partir de 10 unidades (en ARS)</p>
         </div>
         <button onclick="toggleCart(false)" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 font-bold text-white">✕</button>
       </div>
@@ -166,7 +166,7 @@
         <div id="bulk-discount-hint" class="text-[11px] text-zinc-500 text-right"></div>
 
         <div class="flex items-center justify-between text-sm font-bold">
-          <span>Total estimado:</span>
+          <span>Total estimado (ARS):</span>
           <span id="cart-total" class="text-lg text-[#8B467C]">$0</span>
         </div>
 
@@ -233,7 +233,7 @@
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Nombre del producto *</label>
-            <input id="prod-name" required type="text" placeholder="Ej: Figura Miles Morales 3D Pintada" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-name" required type="text" placeholder="Ej: Figura Miles Morales 3D en Pose de Pelea" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Categoría *</label>
@@ -254,12 +254,12 @@
             </select>
           </div>
           <div>
-            <label class="text-xs font-bold">Precio base ($) *</label>
-            <input id="prod-price" required type="number" min="0" placeholder="8500" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <label class="text-xs font-bold">Precio base en pesos ($) *</label>
+            <input id="prod-price" required type="number" min="0" placeholder="45000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Precio anterior tachado ($ opcional)</label>
-            <input id="prod-old-price" type="number" min="0" placeholder="10000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-old-price" type="number" min="0" placeholder="55000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Variantes o medidas con precio (separadas por coma)</label>
@@ -295,7 +295,7 @@
 
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Descripción breve</label>
-            <textarea id="prod-desc" rows="2" placeholder="Medidas, material PLA, pintado a mano..." class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white"></textarea>
+            <textarea id="prod-desc" rows="2" placeholder="Medidas, material PLA, varios colores, sin pintar..." class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white"></textarea>
           </div>
           <div class="sm:col-span-2 flex gap-2">
             <button type="submit" class="flex-1 bg-[#8B467C] hover:bg-[#9D508C] text-white font-bold py-2.5 rounded-lg text-sm transition">
@@ -341,6 +341,11 @@
     let products = [];
     let selectedCategory = "Todos";
     let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
+
+    function formatARS(amount) {
+      const num = Math.round(Number(amount) || 0);
+      return "$" + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
 
     function updateTokenStatus() {
       const token = localStorage.getItem("alemancin_gh_token") || "";
@@ -461,7 +466,7 @@
       if (!select || !priceEl) return;
       const selectedOption = select.options[select.selectedIndex];
       const newPrice = Number(selectedOption.dataset.price);
-      priceEl.textContent = `$${newPrice.toLocaleString("es-AR")}`;
+      priceEl.textContent = formatARS(newPrice);
     };
 
     window.toggleMedia = (prodId) => {
@@ -543,15 +548,15 @@
                 ${p.desc ? `<p class="text-xs text-zinc-500 mt-1 line-clamp-2">${p.desc}</p>` : ""}
 
                 <div class="mt-3 flex items-baseline gap-2">
-                  <span id="price-${p.id}" class="text-xl font-extrabold text-[#121215]">$${initialPrice.toLocaleString("es-AR")}</span>
-                  ${hasDiscount ? `<span class="text-xs text-zinc-400 line-through">$${Number(p.oldPrice).toLocaleString("es-AR")}</span>` : ""}
+                  <span id="price-${p.id}" class="text-xl font-extrabold text-[#121215]">${formatARS(initialPrice)}</span>
+                  ${hasDiscount ? `<span class="text-xs text-zinc-400 line-through">${formatARS(p.oldPrice)}</span>` : ""}
                 </div>
 
                 ${variants.length > 0 ? `
                   <div class="mt-3">
                     <label class="block text-[11px] font-bold text-zinc-600 mb-1">Elegí medida / opción:</label>
                     <select id="var-${p.id}" onchange="updateCardPrice('${p.id}')" class="w-full text-xs border border-zinc-300 rounded-lg px-2.5 py-2 bg-zinc-50">
-                      ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label}${v.price !== Number(p.price) ? ` ($${v.price.toLocaleString("es-AR")})` : ""}</option>`).join("")}
+                      ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label}${v.price !== Number(p.price) ? ` (${formatARS(v.price)})` : ""}</option>`).join("")}
                     </select>
                   </div>
                 ` : ""}
@@ -618,13 +623,13 @@
     function renderCart() {
       const { totalUnits, hasBulkDiscount, discount, finalTotal } = getCartTotals();
       document.getElementById("cart-badge").textContent = totalUnits;
-      document.getElementById("cart-total").textContent = `$${finalTotal.toLocaleString("es-AR")}`;
+      document.getElementById("cart-total").textContent = formatARS(finalTotal);
 
       const banner = document.getElementById("bulk-discount-banner");
       const hint = document.getElementById("bulk-discount-hint");
       if (hasBulkDiscount) {
         banner.classList.remove("hidden");
-        document.getElementById("bulk-discount-amount").textContent = `-$${discount.toLocaleString("es-AR")}`;
+        document.getElementById("bulk-discount-amount").textContent = `-${formatARS(discount)}`;
         hint.textContent = "";
       } else {
         banner.classList.add("hidden");
@@ -643,7 +648,7 @@
           <div class="min-w-0">
             <p class="font-bold text-sm text-[#121215] truncate">${item.name}</p>
             <p class="text-xs text-zinc-500">Opción: ${item.variant}</p>
-            <p class="text-xs font-bold text-[#8B467C] mt-0.5">$${(item.price * item.qty).toLocaleString("es-AR")}</p>
+            <p class="text-xs font-bold text-[#8B467C] mt-0.5">${formatARS(item.price * item.qty)}</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="updateQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold">-</button>
@@ -673,13 +678,13 @@
       if (notes) msg += `📝 *Nota:* ${notes}\n`;
       msg += `\n*Detalle del pedido (${totalUnits} unid.):*\n`;
       cart.forEach(i => {
-        msg += `• ${i.qty}x ${i.name} (${i.variant}) — $${(i.price * i.qty).toLocaleString("es-AR")}\n`;
+        msg += `• ${i.qty}x ${i.name} (${i.variant}) — ${formatARS(i.price * i.qty)} ARS\n`;
       });
       if (hasBulkDiscount) {
-        msg += `\nSubtotal: $${subtotal.toLocaleString("es-AR")}\n`;
-        msg += `🎉 *Descuento 20% OFF (10+ unid.):* -$${discount.toLocaleString("es-AR")}\n`;
+        msg += `\nSubtotal: ${formatARS(subtotal)} ARS\n`;
+        msg += `🎉 *Descuento 20% OFF (10+ unid.):* -${formatARS(discount)} ARS\n`;
       }
-      msg += `\n💰 *Total estimado:* $${finalTotal.toLocaleString("es-AR")}\n\nQuedo atento para confirmar disponibilidad y coordinar. ¡Gracias!`;
+      msg += `\n💰 *Total estimado:* ${formatARS(finalTotal)} ARS\n\nQuedo atento para confirmar disponibilidad y coordinar. ¡Gracias!`;
 
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
     };
@@ -789,7 +794,7 @@
         <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
           <div>
             <p class="font-bold">${p.name} ${p.video ? "🎥" : ""}</p>
-            <p class="text-zinc-500">${p.category} · $${Number(p.price).toLocaleString("es-AR")}</p>
+            <p class="text-zinc-500">${p.category} · ${formatARS(p.price)}</p>
           </div>
           <div class="flex gap-2">
             <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
