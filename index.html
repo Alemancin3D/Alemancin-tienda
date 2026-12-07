@@ -381,6 +381,7 @@
 
     let products = [];
     let selectedCategory = "Todos";
+    let isAdminLoggedIn = false;
     let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
 
     // Formato estricto en Pesos Argentinos (ARS) con punto de miles y sufijo ARS
@@ -476,13 +477,27 @@
       document.getElementById("category-dropdown")?.classList.toggle("hidden");
     };
 
+    window.toggleCardMenu = (prodId) => {
+      document.querySelectorAll('[id^="card-menu-"]').forEach(el => {
+        if (el.id !== `card-menu-${prodId}`) el.classList.add("hidden");
+      });
+      document.getElementById(`card-menu-${prodId}`)?.classList.toggle("hidden");
+    };
+
     document.addEventListener("click", (e) => {
       const dropdown = document.getElementById("category-dropdown");
       const btnMenu = document.getElementById("btn-cat-menu");
       if (dropdown && btnMenu && !dropdown.contains(e.target) && !btnMenu.contains(e.target)) {
         dropdown.classList.add("hidden");
       }
+      document.querySelectorAll('[id^="card-menu-"]').forEach(el => el.classList.add("hidden"));
     });
+
+    window.quickEditProduct = (id) => {
+      document.getElementById(`card-menu-${id}`)?.classList.add("hidden");
+      openAdminModal();
+      editProduct(id);
+    };
 
     window.selectCategory = (cat) => {
       selectedCategory = cat;
@@ -687,9 +702,31 @@
                   <span class="text-[11px] font-semibold ${isOut ? "text-rose-600" : "text-emerald-600"}">
                     ● ${p.stock || "En stock"}
                   </span>
-                  <button onclick="openProductDetail('${p.id}')" class="text-[11px] font-bold text-[#8B467C] hover:underline">
-                    Ver medidas / info ↗
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button onclick="openProductDetail('${p.id}')" class="text-[11px] font-bold text-[#8B467C] hover:underline">
+                      Ver medidas / info ↗
+                    </button>
+                    ${isAdminLoggedIn ? `
+                      <div class="relative">
+                        <button type="button" onclick="event.stopPropagation(); toggleCardMenu('${p.id}')"
+                          class="w-7 h-7 rounded-lg hover:bg-zinc-100 text-zinc-700 font-extrabold text-sm flex items-center justify-center"
+                          title="Editar o borrar publicación">
+                          ⋮
+                        </button>
+                        <div id="card-menu-${p.id}"
+                          class="hidden absolute right-0 mt-1 w-32 bg-white rounded-xl shadow-lg border border-zinc-200 py-1 z-30">
+                          <button type="button" onclick="event.stopPropagation(); quickEditProduct('${p.id}')"
+                            class="w-full text-left px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-50">
+                            Editar
+                          </button>
+                          <button type="button" onclick="event.stopPropagation(); deleteProduct('${p.id}')"
+                            class="w-full text-left px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50">
+                            Borrar
+                          </button>
+                        </div>
+                      </div>
+                    ` : ""}
+                  </div>
                 </div>
                 <h4 onclick="openProductDetail('${p.id}')" class="font-extrabold text-base text-[#121215] leading-snug cursor-pointer hover:text-[#8B467C] transition">
                   ${p.name}
@@ -876,8 +913,10 @@
     });
 
     onAuthStateChanged(auth, (user) => {
+      isAdminLoggedIn = !!user;
       document.getElementById("admin-login-box").classList.toggle("hidden", !!user);
       document.getElementById("admin-panel-box").classList.toggle("hidden", !user);
+      renderProducts();
     });
 
     window.adminLogin = async () => {
