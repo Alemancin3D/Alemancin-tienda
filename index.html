@@ -23,9 +23,9 @@
   <header class="sticky top-0 z-30 bg-[#18171D]/95 backdrop-blur border-b border-white/10 text-white">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <img src="https://i.ibb.co/8gpSXBnG/Whats-App-Image-2026-12-07-at-3-31-42-PM.png"
+        <img id="header-logo" src="https://i.ibb.co/8gpSXBnG/Whats-App-Image-2026-12-07-at-3-31-42-PM.png"
              alt="Logo Impresiones 3D Alemancin"
-             class="w-12 h-12 rounded-xl object-contain bg-[#23212A] p-1 border border-[#8B467C]/50 shadow-sm" />
+             class="w-12 h-12 rounded-xl object-contain bg-[#23212A] p-1 border border-[#8B467C]/50 shadow-sm cursor-pointer select-none" />
         <div>
           <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight text-white">
             Impresiones 3D Alemancin
@@ -215,7 +215,7 @@
           <button onclick="adminLogout()" class="text-rose-600 font-bold underline">Cerrar sesión</button>
         </div>
 
-        <!-- Configuración Token GitHub (se guarda en este navegador) -->
+        <!-- Configuración Token GitHub -->
         <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-amber-900">🔑 Token de GitHub para subir fotos y videos directo</span>
@@ -232,4 +232,575 @@
         <form id="product-form" onsubmit="saveProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 p-4 rounded-xl border">
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
-            <label class="text
+            <label class="text-xs font-bold">Nombre del producto *</label>
+            <input id="prod-name" required type="text" placeholder="Ej: Figura Miles Morales 3D Pintada" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold">Categoría *</label>
+            <select id="prod-category" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white">
+              <option value="Figuras">Figuras</option>
+              <option value="Mates y Vasos">Mates y Vasos</option>
+              <option value="Juguetes Articulados">Juguetes Articulados</option>
+              <option value="Llaveros y Personalizados">Llaveros y Personalizados</option>
+              <option value="Moldes">Moldes</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">Estado / Stock</label>
+            <select id="prod-stock" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white">
+              <option value="En stock">En stock</option>
+              <option value="A pedido (24-48hs)">A pedido (24-48hs)</option>
+              <option value="Sin stock">Sin stock</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">Precio base ($) *</label>
+            <input id="prod-price" required type="number" min="0" placeholder="8500" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold">Precio anterior tachado ($ opcional)</label>
+            <input id="prod-old-price" type="number" min="0" placeholder="10000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-bold">Variantes o medidas con precio (separadas por coma)</label>
+            <input id="prod-variants" type="text" placeholder="Ej: 500 ml: 4500, 600 ml: 5200, 1 Litro: 7500 (o solo: Negro, Blanco)" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <p class="text-[11px] text-zinc-500 mt-1">Si ponés <strong>Nombre: Precio</strong>, el precio cambia solo según la medida elegida.</p>
+          </div>
+
+          <!-- Subida directa de FOTO -->
+          <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold">📸 Foto principal (JPG, PNG, WEBP)</label>
+              <label class="cursor-pointer bg-[#121215] hover:bg-[#8B467C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                <span>Subir foto desde mi dispositivo</span>
+                <input type="file" accept="image/*" class="hidden" onchange="uploadToGitHub(this, 'prod-image', 'img-upload-status')" />
+              </label>
+            </div>
+            <p id="img-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
+            <input id="prod-image" type="text" placeholder="Se completa solo al subir, o pegá una URL/nombre" class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50" />
+          </div>
+
+          <!-- Subida directa de VIDEO -->
+          <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold">🎥 Video 360° opcional (MP4, MOV, WEBM)</label>
+              <label class="cursor-pointer bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                <span>Subir video desde mi dispositivo</span>
+                <input type="file" accept="video/*" class="hidden" onchange="uploadToGitHub(this, 'prod-video', 'vid-upload-status')" />
+              </label>
+            </div>
+            <p id="vid-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
+            <input id="prod-video" type="text" placeholder="Opcional: se completa solo al subir un video" class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="text-xs font-bold">Descripción breve</label>
+            <textarea id="prod-desc" rows="2" placeholder="Medidas, material PLA, pintado a mano..." class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex gap-2">
+            <button type="submit" class="flex-1 bg-[#8B467C] hover:bg-[#9D508C] text-white font-bold py-2.5 rounded-lg text-sm transition">
+              Guardar producto
+            </button>
+            <button type="button" onclick="resetForm()" class="px-4 py-2.5 bg-zinc-200 rounded-lg text-xs font-bold">
+              Limpiar
+            </button>
+          </div>
+        </form>
+
+        <div>
+          <h5 class="font-bold text-sm mb-2">Productos cargados</h5>
+          <div id="admin-products-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsCXWQjhFekkklIlM6CKwAd1dnt5wxnjA",
+      authDomain: "alemancin-3d.firebaseapp.com",
+      projectId: "alemancin-3d",
+      storageBucket: "alemancin-3d.firebasestorage.app",
+      messagingSenderId: "195250743513",
+      appId: "1:195250743513:web:40401c47be948fe00076c8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const GITHUB_REPO = "Alemancin3D/Alemancin-tienda";
+    const WHATSAPP_NUMBER = "5491122373081";
+    const CATEGORIES = ["Todos", "Figuras", "Mates y Vasos", "Juguetes Articulados", "Llaveros y Personalizados", "Moldes"];
+
+    let products = [];
+    let selectedCategory = "Todos";
+    let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
+
+    function updateTokenStatus() {
+      const token = localStorage.getItem("alemancin_gh_token") || "";
+      document.getElementById("gh-token-input").value = token;
+      document.getElementById("gh-token-status").textContent = token ? "✓ Token guardado" : "Falta configurar";
+    }
+    window.saveGhToken = () => {
+      const val = document.getElementById("gh-token-input").value.trim();
+      localStorage.setItem("alemancin_gh_token", val);
+      updateTokenStatus();
+      alert("Token guardado correctamente en este navegador.");
+    };
+    updateTokenStatus();
+
+    window.uploadToGitHub = async (inputEl, targetInputId, statusId) => {
+      const file = inputEl.files[0];
+      if (!file) return;
+
+      const token = localStorage.getItem("alemancin_gh_token");
+      if (!token) {
+        alert("Primero pegá y guardá tu Token de GitHub arriba en el recuadro amarillo.");
+        inputEl.value = "";
+        return;
+      }
+
+      if (file.size > 24 * 1024 * 1024) {
+        alert("El archivo pesa más de 24 MB. Comprimilo un poco antes de subirlo.");
+        inputEl.value = "";
+        return;
+      }
+
+      const statusEl = document.getElementById(statusId);
+      statusEl.textContent = `Subiendo "${file.name}"... esperá unos segundos...`;
+
+      try {
+        const base64Content = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const cleanName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const filePath = `media/${cleanName}`;
+
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Subir media: ${cleanName}`,
+            content: base64Content
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.message || "Error al subir a GitHub");
+        }
+
+        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/${filePath}`;
+        document.getElementById(targetInputId).value = rawUrl;
+        statusEl.textContent = `✓ Subido con éxito: ${file.name}`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = `✕ Error: ${err.message}. Verificá tu token de GitHub.`;
+      } finally {
+        inputEl.value = "";
+      }
+    };
+
+    function parseVariants(rawStr, basePrice) {
+      if (!rawStr) return [];
+      return rawStr.split(",").map(item => item.trim()).filter(Boolean).map(entry => {
+        const parts = entry.split(":");
+        if (parts.length === 2 && !isNaN(Number(parts[1].trim()))) {
+          return { label: parts[0].trim(), price: Number(parts[1].trim()) };
+        }
+        return { label: entry, price: Number(basePrice) };
+      });
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("category-tabs");
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button onclick="selectCategory('${cat}')"
+          class="whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition ${
+            selectedCategory === cat
+              ? "bg-[#121215] text-white shadow-xs"
+              : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100"
+          }">
+          ${cat}
+        </button>
+      `).join("");
+    }
+
+    window.selectCategory = (cat) => {
+      selectedCategory = cat;
+      renderCategories();
+      renderProducts();
+    };
+
+    const q = query(collection(db, "productos"), orderBy("name"));
+    onSnapshot(q, (snapshot) => {
+      products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderProducts();
+      renderAdminList();
+    }, (error) => {
+      console.error("Error leyendo Firestore:", error);
+      document.getElementById("product-count").textContent = "Error al conectar con la base de datos.";
+    });
+
+    window.updateCardPrice = (prodId) => {
+      const select = document.getElementById(`var-${prodId}`);
+      const priceEl = document.getElementById(`price-${prodId}`);
+      if (!select || !priceEl) return;
+      const selectedOption = select.options[select.selectedIndex];
+      const newPrice = Number(selectedOption.dataset.price);
+      priceEl.textContent = `$${newPrice.toLocaleString("es-AR")}`;
+    };
+
+    window.toggleMedia = (prodId) => {
+      const imgEl = document.getElementById(`img-${prodId}`);
+      const vidEl = document.getElementById(`vid-${prodId}`);
+      const btnEl = document.getElementById(`media-btn-${prodId}`);
+      if (!imgEl || !vidEl || !btnEl) return;
+
+      const showingVideo = !vidEl.classList.contains("hidden");
+      if (showingVideo) {
+        vidEl.pause();
+        vidEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+        btnEl.textContent = "Ver video 360° ▶";
+      } else {
+        imgEl.classList.add("hidden");
+        vidEl.classList.remove("hidden");
+        vidEl.play();
+        btnEl.textContent = "Ver foto 📸";
+      }
+    };
+
+    window.renderProducts = () => {
+      const search = document.getElementById("search-input").value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === "Todos" || p.category === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
+        return matchCat && matchText;
+      });
+
+      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s)`;
+      const grid = document.getElementById("products-grid");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-zinc-200 text-zinc-500 text-sm">
+          Todavía no hay productos cargados en esta sección. ¡Volvé pronto!
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const variants = parseVariants(p.variants, p.price);
+        const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
+        const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
+        const discountPct = hasDiscount ? Math.round((1 - initialPrice / Number(p.oldPrice)) * 100) : 0;
+        const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
+        const hasVideo = p.video && p.video.trim() !== "";
+        const isOut = p.stock === "Sin stock";
+
+        return `
+          <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden flex flex-col shadow-xs hover:shadow-md transition">
+            <div class="relative aspect-4/3 bg-zinc-900 overflow-hidden">
+              <img id="img-${p.id}" src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover" />
+              ${hasVideo ? `
+                <video id="vid-${p.id}" src="${p.video}" loop muted playsinline class="hidden w-full h-full object-cover"></video>
+                <button id="media-btn-${p.id}" onclick="toggleMedia('${p.id}')"
+                  class="absolute bottom-3 right-3 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
+                  Ver video 360° ▶
+                </button>
+              ` : ""}
+              <span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/90 text-white shadow-xs">
+                ${p.category}
+              </span>
+              ${hasDiscount ? `
+                <span class="absolute top-3 right-3 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#8B467C] text-white shadow-xs">
+                  -${discountPct}% OFF
+                </span>
+              ` : ""}
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] font-semibold ${isOut ? "text-rose-600" : "text-emerald-600"}">
+                    ● ${p.stock || "En stock"}
+                  </span>
+                </div>
+                <h4 class="font-extrabold text-base text-[#121215] leading-snug">${p.name}</h4>
+                ${p.desc ? `<p class="text-xs text-zinc-500 mt-1 line-clamp-2">${p.desc}</p>` : ""}
+
+                <div class="mt-3 flex items-baseline gap-2">
+                  <span id="price-${p.id}" class="text-xl font-extrabold text-[#121215]">$${initialPrice.toLocaleString("es-AR")}</span>
+                  ${hasDiscount ? `<span class="text-xs text-zinc-400 line-through">$${Number(p.oldPrice).toLocaleString("es-AR")}</span>` : ""}
+                </div>
+
+                ${variants.length > 0 ? `
+                  <div class="mt-3">
+                    <label class="block text-[11px] font-bold text-zinc-600 mb-1">Elegí medida / opción:</label>
+                    <select id="var-${p.id}" onchange="updateCardPrice('${p.id}')" class="w-full text-xs border border-zinc-300 rounded-lg px-2.5 py-2 bg-zinc-50">
+                      ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label}${v.price !== Number(p.price) ? ` ($${v.price.toLocaleString("es-AR")})` : ""}</option>`).join("")}
+                    </select>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-zinc-100">
+                <button ${isOut ? "disabled" : ""} onclick="addToCart('${p.id}')"
+                  class="w-full py-2.5 rounded-xl text-xs font-bold transition ${
+                    isOut
+                      ? "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                      : "bg-[#8B467C] hover:bg-[#9D508C] text-white"
+                  }">
+                  ${isOut ? "Sin stock disponible" : "Agregar a mi pedido +"}
+                </button>
+                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Alemancin! Quería consultar por: *${p.name}*`)}"
+                   target="_blank" rel="noopener"
+                   class="block text-center w-full py-2 rounded-xl text-xs font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition">
+                  Consultar por WhatsApp ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.addToCart = (id) => {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const varSelect = document.getElementById(`var-${id}`);
+      const variant = varSelect ? varSelect.value : "Estándar";
+      const unitPrice = varSelect ? Number(varSelect.options[varSelect.selectedIndex].dataset.price) : Number(prod.price);
+
+      const existing = cart.find(item => item.id === id && item.variant === variant);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: unitPrice, variant, qty: 1 });
+      }
+      saveCart();
+      toggleCart(true);
+    };
+
+    window.updateQty = (index, delta) => {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveCart();
+    };
+
+    function saveCart() {
+      localStorage.setItem("alemancin_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function getCartTotals() {
+      const totalUnits = cart.reduce((acc, i) => acc + i.qty, 0);
+      const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const hasBulkDiscount = totalUnits >= 10;
+      const discount = hasBulkDiscount ? Math.round(subtotal * 0.20) : 0;
+      const finalTotal = subtotal - discount;
+      return { totalUnits, subtotal, hasBulkDiscount, discount, finalTotal };
+    }
+
+    function renderCart() {
+      const { totalUnits, hasBulkDiscount, discount, finalTotal } = getCartTotals();
+      document.getElementById("cart-badge").textContent = totalUnits;
+      document.getElementById("cart-total").textContent = `$${finalTotal.toLocaleString("es-AR")}`;
+
+      const banner = document.getElementById("bulk-discount-banner");
+      const hint = document.getElementById("bulk-discount-hint");
+      if (hasBulkDiscount) {
+        banner.classList.remove("hidden");
+        document.getElementById("bulk-discount-amount").textContent = `-$${discount.toLocaleString("es-AR")}`;
+        hint.textContent = "";
+      } else {
+        banner.classList.add("hidden");
+        const missing = 10 - totalUnits;
+        hint.textContent = totalUnits > 0 ? `Sumá ${missing} unidad(es) más para activar el 20% OFF automático.` : "";
+      }
+
+      const list = document.getElementById("cart-items");
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-sm text-zinc-500 text-center py-10">Tu carrito está vacío. Sumá productos del catálogo.</p>`;
+        return;
+      }
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200 bg-white">
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-[#121215] truncate">${item.name}</p>
+            <p class="text-xs text-zinc-500">Opción: ${item.variant}</p>
+            <p class="text-xs font-bold text-[#8B467C] mt-0.5">$${(item.price * item.qty).toLocaleString("es-AR")}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="updateQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold">-</button>
+            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+            <button onclick="updateQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleCart = (open) => {
+      document.getElementById("cart-drawer").classList.toggle("hidden", !open);
+    };
+
+    window.sendWhatsAppOrder = () => {
+      if (cart.length === 0) return alert("Agregá al menos un producto al pedido.");
+      const name = document.getElementById("client-name").value.trim();
+      if (!name) return alert("Por favor escribí tu nombre para armar el pedido.");
+
+      const delivery = document.getElementById("delivery-method").value;
+      const notes = document.getElementById("client-notes").value.trim();
+      const { totalUnits, subtotal, hasBulkDiscount, discount, finalTotal } = getCartTotals();
+
+      let msg = `¡Hola *Impresiones 3D Alemancin*! Te paso mi pedido desde la web:\n\n`;
+      msg += `👤 *Cliente:* ${name}\n`;
+      msg += `📦 *Entrega:* ${delivery}\n`;
+      if (notes) msg += `📝 *Nota:* ${notes}\n`;
+      msg += `\n*Detalle del pedido (${totalUnits} unid.):*\n`;
+      cart.forEach(i => {
+        msg += `• ${i.qty}x ${i.name} (${i.variant}) — $${(i.price * i.qty).toLocaleString("es-AR")}\n`;
+      });
+      if (hasBulkDiscount) {
+        msg += `\nSubtotal: $${subtotal.toLocaleString("es-AR")}\n`;
+        msg += `🎉 *Descuento 20% OFF (10+ unid.):* -$${discount.toLocaleString("es-AR")}\n`;
+      }
+      msg += `\n💰 *Total estimado:* $${finalTotal.toLocaleString("es-AR")}\n\nQuedo atento para confirmar disponibilidad y coordinar. ¡Gracias!`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    window.openAdminModal = () => document.getElementById("admin-modal").classList.remove("hidden");
+    window.closeAdminModal = () => {
+      document.getElementById("admin-modal").classList.add("hidden");
+      if (window.location.pathname === "/admin" || window.location.search.includes("admin=1")) {
+        window.history.replaceState({}, "", "/");
+      }
+    };
+
+    if (window.location.pathname === "/admin" || window.location.search.includes("admin=1") || window.location.hash === "#admin") {
+      openAdminModal();
+    }
+
+    // Atajo Alt + A
+    window.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openAdminModal();
+      }
+    });
+
+    // Atajo 5 clics seguidos en el logo de los gatitos
+    let logoClicks = 0;
+    document.getElementById("header-logo")?.addEventListener("click", () => {
+      logoClicks++;
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        openAdminModal();
+      }
+      setTimeout(() => { logoClicks = 0; }, 2000);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById("admin-login-box").classList.toggle("hidden", !!user);
+      document.getElementById("admin-panel-box").classList.toggle("hidden", !user);
+    });
+
+    window.adminLogin = async () => {
+      const email = document.getElementById("admin-email").value;
+      const pass = document.getElementById("admin-pass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("Datos incorrectos. Verificá tu correo y contraseña de Firebase.");
+      }
+    };
+
+    window.adminLogout = () => signOut(auth);
+
+    window.saveProduct = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("prod-id").value;
+      const data = {
+        name: document.getElementById("prod-name").value.trim(),
+        category: document.getElementById("prod-category").value,
+        stock: document.getElementById("prod-stock").value,
+        price: Number(document.getElementById("prod-price").value),
+        oldPrice: Number(document.getElementById("prod-old-price").value) || null,
+        variants: document.getElementById("prod-variants").value.trim(),
+        image: document.getElementById("prod-image").value.trim(),
+        video: document.getElementById("prod-video").value.trim(),
+        desc: document.getElementById("prod-desc").value.trim()
+      };
+
+      if (id) {
+        await updateDoc(doc(db, "productos", id), data);
+      } else {
+        await addDoc(collection(db, "productos"), data);
+      }
+      resetForm();
+    };
+
+    window.editProduct = (id) => {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-stock").value = p.stock || "En stock";
+      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-old-price").value = p.oldPrice || "";
+      document.getElementById("prod-variants").value = p.variants || "";
+      document.getElementById("prod-image").value = p.image || "";
+      document.getElementById("prod-video").value = p.video || "";
+      document.getElementById("prod-desc").value = p.desc || "";
+    };
+
+    window.deleteProduct = async (id) => {
+      if (confirm("¿Seguro que querés eliminar este producto?")) {
+        await deleteDoc(doc(db, "productos", id));
+      }
+    };
+
+    window.resetForm = () => {
+      document.getElementById("product-form").reset();
+      document.getElementById("prod-id").value = "";
+      document.getElementById("img-upload-status").textContent = "";
+      document.getElementById("vid-upload-status").textContent = "";
+    };
+
+    function renderAdminList() {
+      const list = document.getElementById("admin-products-list");
+      list.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
+          <div>
+            <p class="font-bold">${p.name} ${p.video ? "🎥" : ""}</p>
+            <p class="text-zinc-500">${p.category} · $${Number(p.price).toLocaleString("es-AR")}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold rounded">Borrar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderCategories();
+    renderCart();
+  </script>
+</body>
+</html>
