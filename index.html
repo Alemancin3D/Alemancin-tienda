@@ -351,7 +351,7 @@
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Nombre del producto *</label>
-            <input id="prod-name" required type="text" placeholder="Ej: Figura Miles Morales 3D en Pose de Pelea" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-name" required type="text" placeholder="Ej: Chop 3D Alemancin" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Categoría *</label>
@@ -373,17 +373,17 @@
             </select>
           </div>
           <div>
-            <label class="text-xs font-bold">Precio base en pesos argentinos (ARS) *</label>
-            <input id="prod-price" required type="number" min="0" placeholder="45000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <label class="text-xs font-bold">Precio base en ARS (opcional si cada medida tiene precio)</label>
+            <input id="prod-price" type="number" min="0" placeholder="33000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Precio anterior tachado en ARS (opcional)</label>
-            <input id="prod-old-price" type="number" min="0" placeholder="52000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-old-price" type="number" min="0" placeholder="42000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div class="sm:col-span-2">
-            <label class="text-xs font-bold">Variantes o medidas con precio en ARS (separadas por coma)</label>
-            <input id="prod-variants" type="text" placeholder="Ej: 500 ml: 4500, 600 ml: 5200, 1 Litro: 7500 (o solo: Negro, Blanco)" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
-            <p class="text-[11px] text-zinc-500 mt-1">Si ponés <strong>Medida: Precio</strong>, al cliquear o elegir la medida se actualiza el precio automáticamente en ARS.</p>
+            <label class="text-xs font-bold">Medidas o variantes con su precio en ARS (separadas por coma)</label>
+            <input id="prod-variants" type="text" placeholder="Ej: 1 litro: 38000, 650 ml: 35000, 500 ml: 33000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <p class="text-[11px] text-zinc-500 mt-1">Al seleccionar cada medida en la publicación, el precio de la publicación cambia al valor de esa medida.</p>
           </div>
 
           <!-- Subida directa de VARIAS FOTOS -->
@@ -470,7 +470,6 @@
     let likedIds = JSON.parse(localStorage.getItem("alemancin_liked_ids") || "[]");
     let localLikesMap = JSON.parse(localStorage.getItem("alemancin_likes_map") || "{}");
 
-    // Estado de slides por producto para tarjetas, modal detalle y pantalla completa
     const cardSlideState = {};
     const detailSlideState = {};
     let lightboxState = { prodId: null, index: 0 };
@@ -805,15 +804,54 @@
     };
     updateTokenStatus();
 
+    function parsePriceNumber(rawPrice) {
+      if (typeof rawPrice === "number") return isFinite(rawPrice) ? rawPrice : NaN;
+      let s = String(rawPrice || "").trim().replace(/\$/g, "").replace(/\s*ars\s*/gi, "").trim();
+      if (!s) return NaN;
+      // Si tiene puntos como separador de miles (ej: 38.000 o 1.250.000)
+      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (/^\d+\.\d{3}$/.test(s)) {
+        s = s.replace(/\./g, "");
+      } else {
+        s = s.replace(",", ".");
+      }
+      const n = Number(s);
+      return isFinite(n) ? n : NaN;
+    }
+
     function parseVariants(rawStr, basePrice) {
+      const fallbackPrice = Number(basePrice) || 0;
       if (!rawStr) return [];
-      return rawStr.split(",").map(item => item.trim()).filter(Boolean).map(entry => {
-        const parts = entry.split(":");
-        if (parts.length === 2 && !isNaN(Number(parts[1].trim()))) {
-          return { label: parts[0].trim(), price: Number(parts[1].trim()) };
-        }
-        return { label: entry, price: Number(basePrice) };
-      });
+      return String(rawStr)
+        .split(",")
+        .map(item => item.trim())
+        .filter(Boolean)
+        .map(entry => {
+          const match = entry.match(/^(.+?)(?:\s*[:=]\s*|\s+\$\s*)([0-9.,]+)$/);
+          if (match) {
+            const label = match[1].trim();
+            const parsed = parsePriceNumber(match[2]);
+            if (!isNaN(parsed) && parsed > 0) {
+              return { label, price: parsed, hasOwnPrice: true };
+            }
+          }
+          return { label: entry, price: fallbackPrice, hasOwnPrice: false };
+        });
+    }
+
+    function getDisplayPriceForProduct(prod) {
+      const variants = parseVariants(prod?.variants, prod?.price);
+      if (variants.length > 0 && variants[0].hasOwnPrice) {
+        return variants[0].price;
+      }
+      if (Number(prod?.price) > 0) {
+        return Number(prod.price);
+      }
+      if (variants.length > 0) {
+        return variants[0].price;
+      }
+      return 0;
     }
 
     window.toggleCategoryMenu = () => {
@@ -874,7 +912,7 @@
 
     function getSelectedPrice(prodId, prefix = "") {
       const prod = products.find(p => p.id === prodId);
-      const fallback = prod ? Number(prod.price) : 0;
+      const fallback = prod ? getDisplayPriceForProduct(prod) : 0;
       const select = document.getElementById(`${prefix}var-${prodId}`) || document.getElementById(`var-${prodId}`);
       if (!select) return fallback;
       const opt = select.options[select.selectedIndex];
@@ -1145,7 +1183,7 @@
       if (!p) return;
 
       const variants = parseVariants(p.variants, p.price);
-      const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
+      const initialPrice = getDisplayPriceForProduct(p);
       const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
       const isOut = p.stock === "Sin stock";
       const likesCount = getProductLikes(p);
@@ -1317,7 +1355,7 @@
         return matchCat && matchText;
       });
 
-      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Tocá una publicación para ver todos los ángulos y simular 10 unidades`;
+      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Elegí una medida para ver su precio al instante`;
       const grid = document.getElementById("products-grid");
 
       if (filtered.length === 0) {
@@ -1328,8 +1366,8 @@
       }
 
       grid.innerHTML = filtered.map(p => {
-        const variants = parseVariants(p.variants, p.price);
-        const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
+        const initialPrice = getDisplayPriceForProduct(p);
+        const variants = parseVariants(p.variants, initialPrice);
         const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
         const discountPct = hasDiscount ? Math.round((1 - initialPrice / Number(p.oldPrice)) * 100) : 0;
         const isOut = p.stock === "Sin stock";
@@ -1426,8 +1464,8 @@
                 ${variants.length > 0 ? `
                   <div class="mt-3">
                     <label class="block text-[11px] font-bold text-zinc-600 mb-1">Elegí medida / opción:</label>
-                    <select id="var-${p.id}" onchange="updateCardPrice('${p.id}')" class="w-full text-xs border border-zinc-300 rounded-lg px-2.5 py-2 bg-zinc-50">
-                      ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label}${v.price !== Number(p.price) ? ` (${formatARS(v.price)})` : ""}</option>`).join("")}
+                    <select id="var-${p.id}" onchange="updateCardPrice('${p.id}')" class="w-full text-xs border border-zinc-300 rounded-lg px-2.5 py-2 bg-zinc-50 font-semibold">
+                      ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label} — ${formatARS(v.price)}</option>`).join("")}
                     </select>
                   </div>
                 ` : ""}
@@ -1457,9 +1495,10 @@
     window.addToCart = (id, prefix = "") => {
       const prod = products.find(p => p.id === id);
       if (!prod) return;
+      const fallbackPrice = getDisplayPriceForProduct(prod);
       const varSelect = document.getElementById(`${prefix}var-${id}`) || document.getElementById(`var-${id}`);
       const variant = varSelect ? varSelect.value : "Estándar";
-      const unitPrice = varSelect ? Number(varSelect.options[varSelect.selectedIndex].dataset.price) : Number(prod.price);
+      const unitPrice = varSelect ? Number(varSelect.options[varSelect.selectedIndex].dataset.price) : fallbackPrice;
 
       const existing = cart.find(item => item.id === id && item.variant === variant);
       if (existing) {
@@ -1695,14 +1734,24 @@
       const existingProd = id ? products.find(item => item.id === id) : null;
       const imgs = splitMediaList(document.getElementById("prod-image").value);
       const vids = splitMediaList(document.getElementById("prod-video").value);
+      const rawVariantsStr = document.getElementById("prod-variants").value.trim();
+      const rawBasePrice = Number(document.getElementById("prod-price").value) || 0;
+      const parsedVars = parseVariants(rawVariantsStr, rawBasePrice);
+      const pricedVar = parsedVars.find(v => v.hasOwnPrice);
+      const effectiveBasePrice = rawBasePrice > 0 ? rawBasePrice : (pricedVar ? pricedVar.price : 0);
+
+      if (effectiveBasePrice <= 0) {
+        alert("Poné un precio base o indicá el precio en al menos una medida (ej: 1 litro: 38000).");
+        return;
+      }
 
       const data = {
         name: document.getElementById("prod-name").value.trim(),
         category: document.getElementById("prod-category").value,
         stock: document.getElementById("prod-stock").value,
-        price: Number(document.getElementById("prod-price").value),
+        price: effectiveBasePrice,
         oldPrice: Number(document.getElementById("prod-old-price").value) || null,
-        variants: document.getElementById("prod-variants").value.trim(),
+        variants: rawVariantsStr,
         image: imgs.length > 1 ? imgs : (imgs[0] || ""),
         video: vids.length > 1 ? vids : (vids[0] || ""),
         desc: document.getElementById("prod-desc").value.trim(),
@@ -1724,7 +1773,7 @@
       document.getElementById("prod-name").value = p.name;
       document.getElementById("prod-category").value = p.category;
       document.getElementById("prod-stock").value = p.stock || "En stock";
-      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-price").value = p.price || "";
       document.getElementById("prod-old-price").value = p.oldPrice || "";
       document.getElementById("prod-variants").value = p.variants || "";
       document.getElementById("prod-image").value = splitMediaList(p.image).join("\n");
@@ -1752,11 +1801,12 @@
       list.innerHTML = products.map(p => {
         const imgCount = splitMediaList(p.image).length;
         const vidCount = splitMediaList(p.video).length;
+        const displayP = getDisplayPriceForProduct(p);
         return `
           <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
             <div>
               <p class="font-bold">${p.name} ${imgCount > 1 ? `(${imgCount} fotos)` : ""} ${vidCount > 0 ? `🎥 (${vidCount})` : ""} · ♥ ${getProductLikes(p)}</p>
-              <p class="text-zinc-500">${p.category} · ${formatARS(p.price)}</p>
+              <p class="text-zinc-500">${p.category} · ${formatARS(displayP)}</p>
             </div>
             <div class="flex gap-2">
               <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
