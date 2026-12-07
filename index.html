@@ -38,6 +38,13 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
+        <button id="music-toggle-btn" type="button" onclick="toggleElevatorMusic()"
+                title="Activar o silenciar música de ascensor"
+                aria-label="Activar o silenciar música de ascensor"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/15 text-zinc-200 transition">
+          <span id="music-icon">🔇</span>
+          <span id="music-label" class="hidden sm:inline">Música</span>
+        </button>
         <a href="https://www.instagram.com/alemancin.store/" target="_blank" rel="noopener"
            class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border border-white/15 text-zinc-200 hover:bg-white/10 transition">
           Instagram
@@ -277,3 +284,856 @@
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Nombre del producto *</label>
+            <input id="prod-name" required type="text" placeholder="Ej: Figura Miles Morales 3D en Pose de Pelea" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold">Categoría *</label>
+            <select id="prod-category" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white">
+              <option value="Figuras">Figuras</option>
+              <option value="Mates">Mates</option>
+              <option value="Vasos">Vasos</option>
+              <option value="Juguetes articulados">Juguetes articulados</option>
+              <option value="Llaveros personalizados">Llaveros personalizados</option>
+              <option value="Moldes">Moldes</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">Estado / Stock</label>
+            <select id="prod-stock" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white">
+              <option value="En stock">En stock</option>
+              <option value="A pedido (24-48hs)">A pedido (24-48hs)</option>
+              <option value="Sin stock">Sin stock</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold">Precio base en pesos argentinos (ARS) *</label>
+            <input id="prod-price" required type="number" min="0" placeholder="45000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div>
+            <label class="text-xs font-bold">Precio anterior tachado en ARS (opcional)</label>
+            <input id="prod-old-price" type="number" min="0" placeholder="52000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-bold">Variantes o medidas con precio en ARS (separadas por coma)</label>
+            <input id="prod-variants" type="text" placeholder="Ej: 500 ml: 4500, 600 ml: 5200, 1 Litro: 7500 (o solo: Negro, Blanco)" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <p class="text-[11px] text-zinc-500 mt-1">Si ponés <strong>Medida: Precio</strong>, al cliquear o elegir la medida se actualiza el precio automáticamente en ARS.</p>
+          </div>
+
+          <!-- Subida directa de FOTO -->
+          <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold">📸 Foto principal (JPG, PNG, WEBP)</label>
+              <label class="cursor-pointer bg-[#121215] hover:bg-[#8B467C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                <span>Subir foto desde mi dispositivo</span>
+                <input type="file" accept="image/*" class="hidden" onchange="uploadToGitHub(this, 'prod-image', 'img-upload-status')" />
+              </label>
+            </div>
+            <p id="img-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
+            <input id="prod-image" type="text" placeholder="Se completa solo al subir, o pegá una URL/nombre" class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50" />
+          </div>
+
+          <!-- Subida directa de VIDEO -->
+          <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-bold">🎥 Video 360° opcional (MP4, MOV, WEBM)</label>
+              <label class="cursor-pointer bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                <span>Subir video desde mi dispositivo</span>
+                <input type="file" accept="video/*" class="hidden" onchange="uploadToGitHub(this, 'prod-video', 'vid-upload-status')" />
+              </label>
+            </div>
+            <p id="vid-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
+            <input id="prod-video" type="text" placeholder="Opcional: se completa solo al subir un video" class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="text-xs font-bold">Descripción breve</label>
+            <textarea id="prod-desc" rows="2" placeholder="Medidas, material PLA, detalles del personaje..." class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex gap-2">
+            <button type="submit" class="flex-1 bg-[#8B467C] hover:bg-[#9D508C] text-white font-bold py-2.5 rounded-lg text-sm transition">
+              Guardar producto
+            </button>
+            <button type="button" onclick="resetForm()" class="px-4 py-2.5 bg-zinc-200 rounded-lg text-xs font-bold">
+              Limpiar
+            </button>
+          </div>
+        </form>
+
+        <div>
+          <h5 class="font-bold text-sm mb-2">Productos cargados</h5>
+          <div id="admin-products-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCsCXWQjhFekkklIlM6CKwAd1dnt5wxnjA",
+      authDomain: "alemancin-3d.firebaseapp.com",
+      projectId: "alemancin-3d",
+      storageBucket: "alemancin-3d.firebasestorage.app",
+      messagingSenderId: "195250743513",
+      appId: "1:195250743513:web:40401c47be948fe00076c8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const GITHUB_REPO = "Alemancin3D/Alemancin-tienda";
+    const WHATSAPP_NUMBER = "5491122373081";
+
+    let products = [];
+    let selectedCategory = "Todos";
+    let isAdminLoggedIn = false;
+    let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
+
+    // Música suave de ascensor con Web Audio API (activada al tocar el parlantecito)
+    let audioCtx = null;
+    let musicTimer = null;
+    let isMusicPlaying = false;
+
+    const ELEVATOR_PROGRESSION = [
+      [261.63, 329.63, 392.00, 493.88], // Cmaj7
+      [220.00, 261.63, 329.63, 392.00], // Am7
+      [174.61, 220.00, 261.63, 349.23], // Fmaj7
+      [196.00, 246.94, 293.66, 349.23]  // G7
+    ];
+    let stepIndex = 0;
+
+    function playElevatorStep() {
+      if (!audioCtx || !isMusicPlaying) return;
+      const chord = ELEVATOR_PROGRESSION[stepIndex % ELEVATOR_PROGRESSION.length];
+      const now = audioCtx.currentTime;
+
+      chord.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(950, now);
+
+        const startAt = now + idx * 0.14;
+        const duration = 1.65;
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.linearRampToValueAtTime(0.022, startAt + 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(startAt);
+        osc.stop(startAt + duration + 0.05);
+      });
+
+      stepIndex++;
+    }
+
+    function updateMusicButtonUI() {
+      const iconEl = document.getElementById("music-icon");
+      const labelEl = document.getElementById("music-label");
+      const btnEl = document.getElementById("music-toggle-btn");
+      if (!iconEl || !btnEl) return;
+
+      if (isMusicPlaying) {
+        iconEl.textContent = "🔊";
+        if (labelEl) labelEl.textContent = "Música ON";
+        btnEl.className = "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-2.5 rounded-xl border border-[#E8C68E]/50 bg-[#8B467C]/30 hover:bg-[#8B467C]/45 text-[#E8C68E] transition";
+      } else {
+        iconEl.textContent = "🔇";
+        if (labelEl) labelEl.textContent = "Música";
+        btnEl.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/15 text-zinc-200 transition";
+      }
+    }
+
+    window.toggleElevatorMusic = () => {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      if (isMusicPlaying) {
+        isMusicPlaying = false;
+        clearInterval(musicTimer);
+        musicTimer = null;
+      } else {
+        isMusicPlaying = true;
+        playElevatorStep();
+        musicTimer = setInterval(playElevatorStep, 1800);
+      }
+      updateMusicButtonUI();
+    };
+
+    // Formato estricto en Pesos Argentinos (ARS) con punto de miles y sufijo ARS
+    function formatARS(amount) {
+      const num = Math.round(Number(amount) || 0);
+      return "$" + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ARS";
+    }
+
+    function updateTokenStatus() {
+      const token = localStorage.getItem("alemancin_gh_token") || "";
+      document.getElementById("gh-token-input").value = token;
+      document.getElementById("gh-token-status").textContent = token ? "✓ Token guardado" : "Falta configurar";
+    }
+    window.saveGhToken = () => {
+      const val = document.getElementById("gh-token-input").value.trim();
+      localStorage.setItem("alemancin_gh_token", val);
+      updateTokenStatus();
+      alert("Token guardado correctamente en este navegador.");
+    };
+    updateTokenStatus();
+
+    window.uploadToGitHub = async (inputEl, targetInputId, statusId) => {
+      const file = inputEl.files[0];
+      if (!file) return;
+
+      const token = localStorage.getItem("alemancin_gh_token");
+      if (!token) {
+        alert("Primero pegá y guardá tu Token de GitHub arriba en el recuadro amarillo.");
+        inputEl.value = "";
+        return;
+      }
+
+      if (file.size > 24 * 1024 * 1024) {
+        alert("El archivo pesa más de 24 MB. Comprimilo un poco antes de subirlo.");
+        inputEl.value = "";
+        return;
+      }
+
+      const statusEl = document.getElementById(statusId);
+      statusEl.textContent = `Subiendo "${file.name}"... esperá unos segundos...`;
+
+      try {
+        const base64Content = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const cleanName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const filePath = `media/${cleanName}`;
+
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`, {
+          method: "PUT",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Subir media: ${cleanName}`,
+            content: base64Content
+          })
+        });
+
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.message || "Error al subir a GitHub");
+        }
+
+        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/${filePath}`;
+        document.getElementById(targetInputId).value = rawUrl;
+        statusEl.textContent = `✓ Subido con éxito: ${file.name}`;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = `✕ Error: ${err.message}. Verificá tu token de GitHub.`;
+      } finally {
+        inputEl.value = "";
+      }
+    };
+
+    function parseVariants(rawStr, basePrice) {
+      if (!rawStr) return [];
+      return rawStr.split(",").map(item => item.trim()).filter(Boolean).map(entry => {
+        const parts = entry.split(":");
+        if (parts.length === 2 && !isNaN(Number(parts[1].trim()))) {
+          return { label: parts[0].trim(), price: Number(parts[1].trim()) };
+        }
+        return { label: entry, price: Number(basePrice) };
+      });
+    }
+
+    window.toggleCategoryMenu = () => {
+      document.getElementById("category-dropdown")?.classList.toggle("hidden");
+    };
+
+    window.toggleCardMenu = (prodId) => {
+      document.querySelectorAll('[id^="card-menu-"]').forEach(el => {
+        if (el.id !== `card-menu-${prodId}`) el.classList.add("hidden");
+      });
+      document.getElementById(`card-menu-${prodId}`)?.classList.toggle("hidden");
+    };
+
+    document.addEventListener("click", (e) => {
+      const dropdown = document.getElementById("category-dropdown");
+      const btnMenu = document.getElementById("btn-cat-menu");
+      if (dropdown && btnMenu && !dropdown.contains(e.target) && !btnMenu.contains(e.target)) {
+        dropdown.classList.add("hidden");
+      }
+      document.querySelectorAll('[id^="card-menu-"]').forEach(el => el.classList.add("hidden"));
+    });
+
+    window.quickEditProduct = (id) => {
+      document.getElementById(`card-menu-${id}`)?.classList.add("hidden");
+      openAdminModal();
+      editProduct(id);
+    };
+
+    window.selectCategory = (cat) => {
+      selectedCategory = cat;
+      const btnTodos = document.getElementById("btn-cat-todos");
+      const labelEl = document.getElementById("active-cat-label");
+      const dropdown = document.getElementById("category-dropdown");
+
+      if (btnTodos) {
+        btnTodos.className = cat === "Todos"
+          ? "px-4 py-2 rounded-full text-xs font-bold bg-[#121215] text-white shadow-xs transition"
+          : "px-4 py-2 rounded-full text-xs font-bold bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100 transition";
+      }
+      if (labelEl) {
+        labelEl.textContent = cat === "Todos" ? "Categorías" : cat;
+      }
+      if (dropdown) {
+        dropdown.classList.add("hidden");
+      }
+      renderProducts();
+    };
+
+    const q = query(collection(db, "productos"), orderBy("name"));
+    onSnapshot(q, (snapshot) => {
+      products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderProducts();
+      renderAdminList();
+    }, (error) => {
+      console.error("Error leyendo Firestore:", error);
+      document.getElementById("product-count").textContent = "Error al conectar con la base de datos.";
+    });
+
+    window.updateCardPrice = (prodId, prefix = "") => {
+      const select = document.getElementById(`${prefix}var-${prodId}`);
+      const priceEl = document.getElementById(`${prefix}price-${prodId}`);
+      if (!select || !priceEl) return;
+      const selectedOption = select.options[select.selectedIndex];
+      const newPrice = Number(selectedOption.dataset.price);
+      priceEl.textContent = formatARS(newPrice);
+    };
+
+    window.toggleMedia = (prodId, prefix = "") => {
+      const imgEl = document.getElementById(`${prefix}img-${prodId}`);
+      const vidEl = document.getElementById(`${prefix}vid-${prodId}`);
+      const btnEl = document.getElementById(`${prefix}media-btn-${prodId}`);
+      if (!imgEl || !vidEl || !btnEl) return;
+
+      const showingVideo = !vidEl.classList.contains("hidden");
+      if (showingVideo) {
+        vidEl.pause();
+        vidEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+        btnEl.textContent = "Ver video 360° ▶";
+      } else {
+        imgEl.classList.add("hidden");
+        vidEl.classList.remove("hidden");
+        vidEl.play();
+        btnEl.textContent = "Ver foto 📸";
+      }
+    };
+
+    window.openProductDetail = (prodId) => {
+      const p = products.find(item => item.id === prodId);
+      if (!p) return;
+
+      const variants = parseVariants(p.variants, p.price);
+      const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
+      const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
+      const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
+      const hasVideo = p.video && p.video.trim() !== "";
+      const isOut = p.stock === "Sin stock";
+
+      const modalContent = document.getElementById("product-detail-content");
+      modalContent.innerHTML = `
+        <div class="relative bg-zinc-900 flex items-center justify-center min-h-[280px] md:min-h-[420px]">
+          <img id="detail-img-${p.id}" src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover" />
+          ${hasVideo ? `
+            <video id="detail-vid-${p.id}" src="${p.video}" loop muted playsinline class="hidden w-full h-full object-cover"></video>
+            <button id="detail-media-btn-${p.id}" onclick="toggleMedia('${p.id}', 'detail-')"
+              class="absolute bottom-4 left-4 text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
+              Ver video 360° ▶
+            </button>
+          ` : ""}
+          <span class="absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white">
+            ${p.category}
+          </span>
+        </div>
+
+        <div class="p-6 flex flex-col justify-between gap-5">
+          <div>
+            <span class="text-xs font-bold ${isOut ? "text-rose-600" : "text-emerald-600"}">
+              ● ${p.stock || "En stock"}
+            </span>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#121215] mt-1 leading-snug">${p.name}</h3>
+
+            <div class="mt-3 flex items-baseline gap-2.5">
+              <span id="detail-price-${p.id}" class="text-2xl font-extrabold text-[#8B467C]">${formatARS(initialPrice)}</span>
+              ${hasDiscount ? `<span class="text-sm text-zinc-400 line-through">${formatARS(p.oldPrice)}</span>` : ""}
+            </div>
+
+            <div class="mt-3 bg-[#8B467C]/10 border border-[#8B467C]/30 text-[#121215] text-xs font-bold px-3 py-2 rounded-xl">
+              🎉 Promo por cantidad: <strong>20% OFF</strong> llevando <strong>10 o más unidades</strong> en tu pedido.
+            </div>
+
+            ${variants.length > 0 ? `
+              <div class="mt-4">
+                <label class="block text-xs font-extrabold text-zinc-700 mb-1.5">Elegí medida / opción:</label>
+                <select id="detail-var-${p.id}" onchange="updateCardPrice('${p.id}', 'detail-')"
+                        class="w-full text-sm border border-zinc-300 rounded-xl px-3 py-2.5 bg-zinc-50 font-semibold">
+                  ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label} — ${formatARS(v.price)}</option>`).join("")}
+                </select>
+              </div>
+            ` : `
+              <p class="mt-4 text-xs text-zinc-500 font-medium">Modelo único sin medidas alternativas.</p>
+            `}
+
+            ${p.desc ? `
+              <div class="mt-4 pt-4 border-t border-zinc-100">
+                <p class="text-xs font-extrabold text-zinc-700 mb-1">Descripción y detalles:</p>
+                <p class="text-sm text-zinc-600 leading-relaxed whitespace-pre-line">${p.desc}</p>
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t border-zinc-100">
+            <button ${isOut ? "disabled" : ""} onclick="addToCart('${p.id}', 'detail-'); closeProductDetail();"
+              class="w-full py-3 rounded-xl text-sm font-bold transition ${
+                isOut
+                  ? "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                  : "bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-sm"
+              }">
+              ${isOut ? "Sin stock disponible" : "Agregar a mi pedido +"}
+            </button>
+            <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Alemancin! Quería consultar por: *${p.name}*`)}"
+               target="_blank" rel="noopener"
+               class="block text-center w-full py-2.5 rounded-xl text-xs font-bold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition">
+              Consultar por WhatsApp ↗
+            </a>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("product-detail-modal").classList.remove("hidden");
+    };
+
+    window.closeProductDetail = () => {
+      const modal = document.getElementById("product-detail-modal");
+      modal.querySelectorAll("video").forEach(v => v.pause());
+      modal.classList.add("hidden");
+    };
+
+    window.renderProducts = () => {
+      const search = document.getElementById("search-input").value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === "Todos" || p.category === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
+        return matchCat && matchText;
+      });
+
+      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Tocá una publicación para ver medidas`;
+      const grid = document.getElementById("products-grid");
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-zinc-200 text-zinc-500 text-sm">
+          Todavía no hay productos cargados en esta sección. ¡Volvé pronto!
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const variants = parseVariants(p.variants, p.price);
+        const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
+        const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
+        const discountPct = hasDiscount ? Math.round((1 - initialPrice / Number(p.oldPrice)) * 100) : 0;
+        const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
+        const hasVideo = p.video && p.video.trim() !== "";
+        const isOut = p.stock === "Sin stock";
+
+        return `
+          <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden flex flex-col shadow-xs hover:shadow-md transition">
+            <div class="relative aspect-4/3 bg-zinc-900 overflow-hidden cursor-pointer" onclick="openProductDetail('${p.id}')">
+              <img id="img-${p.id}" src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover" />
+              ${hasVideo ? `
+                <video id="vid-${p.id}" src="${p.video}" loop muted playsinline class="hidden w-full h-full object-cover"></video>
+                <button id="media-btn-${p.id}" onclick="event.stopPropagation(); toggleMedia('${p.id}')"
+                  class="absolute bottom-3 right-3 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
+                  Ver video 360° ▶
+                </button>
+              ` : ""}
+              <span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/90 text-white shadow-xs">
+                ${p.category}
+              </span>
+              ${hasDiscount ? `
+                <span class="absolute top-3 right-3 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#8B467C] text-white shadow-xs">
+                  -${discountPct}% OFF
+                </span>
+              ` : ""}
+            </div>
+
+            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] font-semibold ${isOut ? "text-rose-600" : "text-emerald-600"}">
+                    ● ${p.stock || "En stock"}
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <button onclick="openProductDetail('${p.id}')" class="text-[11px] font-bold text-[#8B467C] hover:underline">
+                      Ver medidas / info ↗
+                    </button>
+                    ${isAdminLoggedIn ? `
+                      <div class="relative">
+                        <button type="button" onclick="event.stopPropagation(); toggleCardMenu('${p.id}')"
+                          class="w-7 h-7 rounded-lg hover:bg-zinc-100 text-zinc-700 font-extrabold text-sm flex items-center justify-center"
+                          title="Editar o borrar publicación">
+                          ⋮
+                        </button>
+                        <div id="card-menu-${p.id}"
+                          class="hidden absolute right-0 mt-1 w-32 bg-white rounded-xl shadow-lg border border-zinc-200 py-1 z-30">
+                          <button type="button" onclick="event.stopPropagation(); quickEditProduct('${p.id}')"
+                            class="w-full text-left px-3 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-50">
+                            Editar
+                          </button>
+                          <button type="button" onclick="event.stopPropagation(); deleteProduct('${p.id}')"
+                            class="w-full text-left px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50">
+                            Borrar
+                          </button>
+                        </div>
+                      </div>
+                    ` : ""}
+                  </div>
+                </div>
+                <h4 onclick="openProductDetail('${p.id}')" class="font-extrabold text-base text-[#121215] leading-snug cursor-pointer hover:text-[#8B467C] transition">
+                  ${p.name}
+                </h4>
+                ${p.desc ? `<p class="text-xs text-zinc-500 mt-1 line-clamp-2">${p.desc}</p>` : ""}
+
+                <div class="mt-3 flex items-baseline gap-2">
+                  <span id="price-${p.id}" class="text-xl font-extrabold text-[#121215]">${formatARS(initialPrice)}</span>
+                  ${hasDiscount ? `<span class="text-xs text-zinc-400 line-through">${formatARS(p.oldPrice)}</span>` : ""}
+                </div>
+
+                ${variants.length > 0 ? `
+                  <div class="mt-3">
+                    <label class="block text-[11px] font-bold text-zinc-600 mb-1">Elegí medida / opción:</label>
+                    <select id="var-${p.id}" onchange="updateCardPrice('${p.id}')" class="w-full text-xs border border-zinc-300 rounded-lg px-2.5 py-2 bg-zinc-50">
+                      ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label}${v.price !== Number(p.price) ? ` (${formatARS(v.price)})` : ""}</option>`).join("")}
+                    </select>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="space-y-2 pt-2 border-t border-zinc-100">
+                <button ${isOut ? "disabled" : ""} onclick="addToCart('${p.id}')"
+                  class="w-full py-2.5 rounded-xl text-xs font-bold transition ${
+                    isOut
+                      ? "bg-zinc-200 text-zinc-400 cursor-not-allowed"
+                      : "bg-[#8B467C] hover:bg-[#9D508C] text-white"
+                  }">
+                  ${isOut ? "Sin stock disponible" : "Agregar a mi pedido +"}
+                </button>
+                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Alemancin! Quería consultar por: *${p.name}*`)}"
+                   target="_blank" rel="noopener"
+                   class="block text-center w-full py-2 rounded-xl text-xs font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition">
+                  Consultar por WhatsApp ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.addToCart = (id, prefix = "") => {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+      const varSelect = document.getElementById(`${prefix}var-${id}`) || document.getElementById(`var-${id}`);
+      const variant = varSelect ? varSelect.value : "Estándar";
+      const unitPrice = varSelect ? Number(varSelect.options[varSelect.selectedIndex].dataset.price) : Number(prod.price);
+
+      const existing = cart.find(item => item.id === id && item.variant === variant);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: unitPrice, variant, qty: 1 });
+      }
+      saveCart();
+      toggleCart(true);
+    };
+
+    window.updateQty = (index, delta) => {
+      if (!cart[index]) return;
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) cart.splice(index, 1);
+      saveCart();
+    };
+
+    window.setCartQty = (index, rawValue, removeIfEmpty = false) => {
+      if (!cart[index]) return;
+      const trimmed = String(rawValue ?? "").trim();
+      if (trimmed === "") {
+        if (removeIfEmpty) {
+          cart.splice(index, 1);
+          saveCart();
+        }
+        return;
+      }
+      const parsed = Math.floor(Number(trimmed));
+      if (isNaN(parsed) || parsed <= 0) {
+        if (removeIfEmpty) {
+          cart.splice(index, 1);
+          saveCart();
+        }
+        return;
+      }
+      cart[index].qty = parsed;
+      saveCart();
+    };
+
+    window.removeCartItem = (index) => {
+      if (!cart[index]) return;
+      cart.splice(index, 1);
+      saveCart();
+    };
+
+    function saveCart() {
+      localStorage.setItem("alemancin_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function getCartTotals() {
+      const totalUnits = cart.reduce((acc, i) => acc + i.qty, 0);
+      const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const hasBulkDiscount = totalUnits >= 10;
+      const discount = hasBulkDiscount ? Math.round(subtotal * 0.20) : 0;
+      const finalTotal = subtotal - discount;
+      return { totalUnits, subtotal, hasBulkDiscount, discount, finalTotal };
+    }
+
+    function renderCart() {
+      const { totalUnits, subtotal, hasBulkDiscount, discount, finalTotal } = getCartTotals();
+      document.getElementById("cart-badge").textContent = totalUnits;
+      document.getElementById("cart-total").textContent = formatARS(finalTotal);
+
+      const subtotalRow = document.getElementById("cart-subtotal-row");
+      const banner = document.getElementById("bulk-discount-banner");
+      const hint = document.getElementById("bulk-discount-hint");
+
+      if (hasBulkDiscount) {
+        subtotalRow.classList.remove("hidden");
+        document.getElementById("cart-units-label").textContent = totalUnits;
+        document.getElementById("cart-subtotal").textContent = formatARS(subtotal);
+        banner.classList.remove("hidden");
+        document.getElementById("bulk-discount-amount").textContent = `-${formatARS(discount)}`;
+        hint.textContent = "";
+      } else {
+        subtotalRow.classList.add("hidden");
+        banner.classList.add("hidden");
+        const missing = 10 - totalUnits;
+        hint.textContent = totalUnits > 0 ? `Llevás ${totalUnits} unid. · Sumá ${missing} más para el 20% OFF en ARS.` : "";
+      }
+
+      const list = document.getElementById("cart-items");
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-sm text-zinc-500 text-center py-10">Tu carrito está vacío. Sumá productos del catálogo.</p>`;
+        return;
+      }
+
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-zinc-200 bg-white">
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-sm text-[#121215] truncate">${item.name}</p>
+            <p class="text-xs text-zinc-500">Opción: ${item.variant} · ${formatARS(item.price)} c/u</p>
+            <p class="text-xs font-bold text-[#8B467C] mt-0.5">${formatARS(item.price * item.qty)}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="updateQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-zinc-100 hover:bg-zinc-200 font-bold text-xs">-</button>
+            <input type="number" min="1" step="1" value="${item.qty}"
+                   aria-label="Cantidad de ${item.name}"
+                   oninput="setCartQty(${idx}, this.value, false)"
+                   onblur="setCartQty(${idx}, this.value, true)"
+                   class="w-12 h-7 text-center text-xs font-extrabold border border-zinc-300 rounded-lg bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#8B467C]" />
+            <button type="button" onclick="updateQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-zinc-100 hover:bg-zinc-200 font-bold text-xs">+</button>
+            <button type="button" onclick="removeCartItem(${idx})"
+                    title="Eliminar producto del pedido"
+                    aria-label="Eliminar ${item.name}"
+                    class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center transition">
+              🗑
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleCart = (open) => {
+      document.getElementById("cart-drawer").classList.toggle("hidden", !open);
+    };
+
+    window.sendWhatsAppOrder = () => {
+      if (cart.length === 0) return alert("Agregá al menos un producto al pedido.");
+      const name = document.getElementById("client-name").value.trim();
+      if (!name) return alert("Por favor escribí tu nombre para armar el pedido.");
+
+      const delivery = document.getElementById("delivery-method").value;
+      const notes = document.getElementById("client-notes").value.trim();
+      const { totalUnits, subtotal, hasBulkDiscount, discount, finalTotal } = getCartTotals();
+
+      let msg = `¡Hola *Impresiones 3D Alemancin*! Te paso mi pedido desde la web (en Pesos Argentinos - ARS):\n\n`;
+      msg += `👤 *Cliente:* ${name}\n`;
+      msg += `📦 *Entrega:* ${delivery}\n`;
+      if (notes) msg += `📝 *Nota:* ${notes}\n`;
+      msg += `\n*Detalle del pedido (${totalUnits} unid.):*\n`;
+      cart.forEach(i => {
+        msg += `• ${i.qty}x ${i.name} (${i.variant}) — ${formatARS(i.price * i.qty)}\n`;
+      });
+      if (hasBulkDiscount) {
+        msg += `\nSubtotal: ${formatARS(subtotal)}\n`;
+        msg += `🎉 *Descuento 20% OFF (10+ unid.):* -${formatARS(discount)}\n`;
+      }
+      msg += `\n💰 *Total estimado:* ${formatARS(finalTotal)}\n\nQuedo atento para confirmar disponibilidad y coordinar. ¡Gracias!`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    window.openAdminModal = () => document.getElementById("admin-modal").classList.remove("hidden");
+    window.closeAdminModal = () => {
+      document.getElementById("admin-modal").classList.add("hidden");
+      if (window.location.pathname === "/admin" || window.location.search.includes("admin=1")) {
+        window.history.replaceState({}, "", "/");
+      }
+    };
+
+    if (window.location.pathname === "/admin" || window.location.search.includes("admin=1") || window.location.hash === "#admin") {
+      openAdminModal();
+    }
+
+    // Atajo Alt + A
+    window.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openAdminModal();
+      }
+    });
+
+    // Atajo 5 clics seguidos en el logo de los gatitos
+    let logoClicks = 0;
+    document.getElementById("header-logo")?.addEventListener("click", () => {
+      logoClicks++;
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        openAdminModal();
+      }
+      setTimeout(() => { logoClicks = 0; }, 2000);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      isAdminLoggedIn = !!user;
+      document.getElementById("admin-login-box").classList.toggle("hidden", !!user);
+      document.getElementById("admin-panel-box").classList.toggle("hidden", !user);
+      renderProducts();
+    });
+
+    window.adminLogin = async () => {
+      const email = document.getElementById("admin-email").value;
+      const pass = document.getElementById("admin-pass").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("Datos incorrectos. Verificá tu correo y contraseña de Firebase.");
+      }
+    };
+
+    window.adminLogout = () => signOut(auth);
+
+    window.saveProduct = async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("prod-id").value;
+      const data = {
+        name: document.getElementById("prod-name").value.trim(),
+        category: document.getElementById("prod-category").value,
+        stock: document.getElementById("prod-stock").value,
+        price: Number(document.getElementById("prod-price").value),
+        oldPrice: Number(document.getElementById("prod-old-price").value) || null,
+        variants: document.getElementById("prod-variants").value.trim(),
+        image: document.getElementById("prod-image").value.trim(),
+        video: document.getElementById("prod-video").value.trim(),
+        desc: document.getElementById("prod-desc").value.trim()
+      };
+
+      if (id) {
+        await updateDoc(doc(db, "productos", id), data);
+      } else {
+        await addDoc(collection(db, "productos"), data);
+      }
+      resetForm();
+    };
+
+    window.editProduct = (id) => {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById("prod-id").value = p.id;
+      document.getElementById("prod-name").value = p.name;
+      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-stock").value = p.stock || "En stock";
+      document.getElementById("prod-price").value = p.price;
+      document.getElementById("prod-old-price").value = p.oldPrice || "";
+      document.getElementById("prod-variants").value = p.variants || "";
+      document.getElementById("prod-image").value = p.image || "";
+      document.getElementById("prod-video").value = p.video || "";
+      document.getElementById("prod-desc").value = p.desc || "";
+    };
+
+    window.deleteProduct = async (id) => {
+      if (confirm("¿Seguro que querés eliminar este producto?")) {
+        await deleteDoc(doc(db, "productos", id));
+      }
+    };
+
+    window.resetForm = () => {
+      document.getElementById("product-form").reset();
+      document.getElementById("prod-id").value = "";
+      document.getElementById("img-upload-status").textContent = "";
+      document.getElementById("vid-upload-status").textContent = "";
+    };
+
+    function renderAdminList() {
+      const list = document.getElementById("admin-products-list");
+      list.innerHTML = products.map(p => `
+        <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
+          <div>
+            <p class="font-bold">${p.name} ${p.video ? "🎥" : ""}</p>
+            <p class="text-zinc-500">${p.category} · ${formatARS(p.price)}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
+            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold rounded">Borrar</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>
