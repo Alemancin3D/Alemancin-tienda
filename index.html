@@ -351,7 +351,7 @@
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Nombre del producto *</label>
-            <input id="prod-name" required type="text" placeholder="Ej: Chop 3D Alemancin" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-name" required type="text" placeholder="Ej: Chop de Independiente 3D" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Categoría *</label>
@@ -374,16 +374,43 @@
           </div>
           <div>
             <label class="text-xs font-bold">Precio base en ARS (opcional si cada medida tiene precio)</label>
-            <input id="prod-price" type="number" min="0" placeholder="33000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-price" type="number" min="0" placeholder="28000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Precio anterior tachado en ARS (opcional)</label>
             <input id="prod-old-price" type="number" min="0" placeholder="42000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
-          <div class="sm:col-span-2">
-            <label class="text-xs font-bold">Medidas o variantes con su precio en ARS (separadas por coma)</label>
-            <input id="prod-variants" type="text" placeholder="Ej: 1 litro: 38000, 650 ml: 35000, 500 ml: 33000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
-            <p class="text-[11px] text-zinc-500 mt-1">Al seleccionar cada medida en la publicación, el precio de la publicación cambia al valor de esa medida.</p>
+
+          <!-- Medidas y precios individuales con selector 1 al 10 al costadito -->
+          <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <label class="text-xs font-bold text-[#121215]">📏 Medidas y precio de cada una</label>
+                <p class="text-[11px] text-zinc-500">Elegí cuántas medidas/precios querés cargar (del 1 al 10) y completá cada fila.</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-bold text-zinc-700">Cantidad:</span>
+                <select id="prod-variant-count" onchange="setVariantRowsCount(Number(this.value))"
+                        aria-label="Cantidad de medidas o precios"
+                        class="px-2.5 py-1.5 text-xs font-extrabold border border-zinc-300 rounded-lg bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#8B467C]">
+                  <option value="0" selected>0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8</option>
+                  <option value="9">9</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="variant-rows-container" class="space-y-2"></div>
+
+            <input id="prod-variants" type="hidden" />
           </div>
 
           <!-- Subida directa de VARIAS FOTOS -->
@@ -808,7 +835,6 @@
       if (typeof rawPrice === "number") return isFinite(rawPrice) ? rawPrice : NaN;
       let s = String(rawPrice || "").trim().replace(/\$/g, "").replace(/\s*ars\s*/gi, "").trim();
       if (!s) return NaN;
-      // Si tiene puntos como separador de miles (ej: 38.000 o 1.250.000)
       if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
         s = s.replace(/\./g, "").replace(",", ".");
       } else if (/^\d+\.\d{3}$/.test(s)) {
@@ -828,17 +854,78 @@
         .map(item => item.trim())
         .filter(Boolean)
         .map(entry => {
-          const match = entry.match(/^(.+?)(?:\s*[:=]\s*|\s+\$\s*)([0-9.,]+)$/);
+          let match = entry.match(/^(.+?)(?:\s*[:=]\s*|\s+\$\s*)([0-9][0-9.,]*)$/);
+          if (!match) {
+            match = entry.match(/^(.+?)\s+\$?([0-9][0-9.,]*)$/);
+          }
           if (match) {
-            const label = match[1].trim();
+            const label = match[1].replace(/[:=-]+$/, "").trim();
             const parsed = parsePriceNumber(match[2]);
-            if (!isNaN(parsed) && parsed > 0) {
+            if (label && !isNaN(parsed) && parsed > 0) {
               return { label, price: parsed, hasOwnPrice: true };
             }
           }
           return { label: entry, price: fallbackPrice, hasOwnPrice: false };
         });
     }
+
+    function readCurrentVariantRowsValues() {
+      const container = document.getElementById("variant-rows-container");
+      if (!container) return [];
+      const rows = Array.from(container.querySelectorAll("[data-variant-row]"));
+      return rows.map(row => ({
+        label: (row.querySelector("[data-var-label]")?.value || "").trim(),
+        price: (row.querySelector("[data-var-price]")?.value || "").trim()
+      }));
+    }
+
+    window.syncVariantsHiddenField = () => {
+      const hiddenEl = document.getElementById("prod-variants");
+      if (!hiddenEl) return;
+      const rows = readCurrentVariantRowsValues();
+      const parts = rows
+        .filter(r => r.label || r.price)
+        .map(r => r.price ? `${r.label || "Medida"}: ${r.price}` : r.label);
+      hiddenEl.value = parts.join(", ");
+    };
+
+    window.setVariantRowsCount = (count, presetItems = null) => {
+      const safeCount = Math.max(0, Math.min(10, Math.floor(Number(count) || 0)));
+      const selectEl = document.getElementById("prod-variant-count");
+      const container = document.getElementById("variant-rows-container");
+      if (!container) return;
+
+      if (selectEl && Number(selectEl.value) !== safeCount) {
+        selectEl.value = String(safeCount);
+      }
+
+      const existing = presetItems || readCurrentVariantRowsValues();
+      const html = [];
+      for (let i = 0; i < safeCount; i++) {
+        const item = existing[i] || { label: "", price: "" };
+        html.push(`
+          <div data-variant-row class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-zinc-50 p-2 rounded-lg border border-zinc-200">
+            <div class="sm:col-span-7">
+              <label class="block text-[10px] font-bold text-zinc-500 mb-0.5">Medida / opción #${i + 1}</label>
+              <input type="text" data-var-label value="${item.label.replace(/"/g, "&quot;")}"
+                     oninput="syncVariantsHiddenField()"
+                     placeholder="Ej: 1 litro / 650 ml / 500 ml"
+                     class="w-full px-2.5 py-1.5 text-xs font-semibold border border-zinc-300 rounded-lg bg-white" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] font-bold text-zinc-500 mb-0.5">Precio (ARS)</label>
+              <input type="number" min="0" step="1" data-var-price value="${item.price}"
+                     oninput="syncVariantsHiddenField()"
+                     placeholder="Ej: 38000"
+                     class="w-full px-2.5 py-1.5 text-xs font-extrabold border border-zinc-300 rounded-lg bg-white" />
+            </div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = html.join("");
+      syncVariantsHiddenField();
+    };
 
     function getDisplayPriceForProduct(prod) {
       const variants = parseVariants(prod?.variants, prod?.price);
@@ -1730,6 +1817,7 @@
 
     window.saveProduct = async (e) => {
       e.preventDefault();
+      syncVariantsHiddenField();
       const id = document.getElementById("prod-id").value;
       const existingProd = id ? products.find(item => item.id === id) : null;
       const imgs = splitMediaList(document.getElementById("prod-image").value);
@@ -1741,7 +1829,7 @@
       const effectiveBasePrice = rawBasePrice > 0 ? rawBasePrice : (pricedVar ? pricedVar.price : 0);
 
       if (effectiveBasePrice <= 0) {
-        alert("Poné un precio base o indicá el precio en al menos una medida (ej: 1 litro: 38000).");
+        alert("Poné un precio base o indicá el precio en al menos una medida.");
         return;
       }
 
@@ -1776,6 +1864,18 @@
       document.getElementById("prod-price").value = p.price || "";
       document.getElementById("prod-old-price").value = p.oldPrice || "";
       document.getElementById("prod-variants").value = p.variants || "";
+
+      const parsed = parseVariants(p.variants, p.price);
+      if (parsed.length > 0) {
+        const itemsForRows = parsed.map(v => ({
+          label: v.label,
+          price: v.hasOwnPrice ? String(v.price) : ""
+        }));
+        setVariantRowsCount(Math.min(10, itemsForRows.length), itemsForRows);
+      } else {
+        setVariantRowsCount(0, []);
+      }
+
       document.getElementById("prod-image").value = splitMediaList(p.image).join("\n");
       document.getElementById("prod-video").value = splitMediaList(p.video).join("\n");
       document.getElementById("prod-desc").value = p.desc || "";
@@ -1791,8 +1891,10 @@
     window.resetForm = () => {
       document.getElementById("product-form").reset();
       document.getElementById("prod-id").value = "";
+      document.getElementById("prod-variants").value = "";
       document.getElementById("img-upload-status").textContent = "";
       document.getElementById("vid-upload-status").textContent = "";
+      setVariantRowsCount(0, []);
       renderAdminMediaPreviews();
     };
 
@@ -1819,6 +1921,7 @@
 
     renderCart();
     renderAdminMediaPreviews();
+    setVariantRowsCount(0, []);
   </script>
 </body>
 </html>
