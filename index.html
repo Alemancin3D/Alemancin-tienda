@@ -104,7 +104,7 @@
         <span class="font-extrabold text-[#8B467C] bg-[#8B467C]/10 px-2.5 py-1 rounded-lg">01</span>
         <div>
           <p class="font-bold text-[#121215]">Tocá y revisá medidas</p>
-          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver detalles, video 360° y medidas.</p>
+          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver detalles, video 360° y simular 10 unidades.</p>
         </div>
       </div>
       <div class="flex items-start gap-3">
@@ -429,7 +429,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, increment, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsCXWQjhFekkklIlM6CKwAd1dnt5wxnjA",
@@ -451,6 +451,8 @@
     let selectedCategory = "Todos";
     let isAdminLoggedIn = false;
     let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
+    let likedIds = JSON.parse(localStorage.getItem("alemancin_liked_ids") || "[]");
+    let localLikesMap = JSON.parse(localStorage.getItem("alemancin_likes_map") || "{}");
 
     // Música suave de ascensor con Web Audio API (activada al tocar el parlantecito)
     let audioCtx = null;
@@ -543,6 +545,67 @@
       const num = Math.round(Number(amount) || 0);
       return "$" + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ARS";
     }
+
+    // Likes por producto (con respaldo local si Firestore bloquea escrituras públicas)
+    function getProductLikes(prod) {
+      const baseLikes = Number(prod?.likes || 0);
+      const localDelta = Number(localLikesMap[prod?.id] || 0);
+      return Math.max(0, baseLikes + localDelta);
+    }
+
+    function hasUserLiked(prodId) {
+      return likedIds.includes(prodId);
+    }
+
+    function refreshLikeUI(prodId) {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const count = getProductLikes(prod);
+      const liked = hasUserLiked(prodId);
+
+      document.querySelectorAll(`[data-like-count="${prodId}"]`).forEach(el => {
+        el.textContent = count;
+      });
+      document.querySelectorAll(`[data-like-btn="${prodId}"]`).forEach(btn => {
+        btn.setAttribute("aria-pressed", liked ? "true" : "false");
+        if (liked) {
+          btn.classList.remove("bg-zinc-100", "text-zinc-700", "hover:bg-zinc-200");
+          btn.classList.add("bg-rose-50", "text-rose-600", "border-rose-200");
+        } else {
+          btn.classList.remove("bg-rose-50", "text-rose-600", "border-rose-200");
+          btn.classList.add("bg-zinc-100", "text-zinc-700", "hover:bg-zinc-200");
+        }
+        const heart = btn.querySelector("[data-like-heart]");
+        if (heart) heart.textContent = liked ? "♥" : "♡";
+      });
+    }
+
+    window.toggleLike = async (prodId) => {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+
+      const alreadyLiked = hasUserLiked(prodId);
+      const delta = alreadyLiked ? -1 : 1;
+
+      if (alreadyLiked) {
+        likedIds = likedIds.filter(id => id !== prodId);
+      } else {
+        likedIds.push(prodId);
+      }
+      localStorage.setItem("alemancin_liked_ids", JSON.stringify(likedIds));
+
+      localLikesMap[prodId] = (Number(localLikesMap[prodId]) || 0) + delta;
+      localStorage.setItem("alemancin_likes_map", JSON.stringify(localLikesMap));
+      refreshLikeUI(prodId);
+
+      try {
+        await setDoc(doc(db, "productos", prodId), { likes: increment(delta) }, { merge: true });
+        localLikesMap[prodId] = 0;
+        localStorage.setItem("alemancin_likes_map", JSON.stringify(localLikesMap));
+      } catch (err) {
+        // Si Firestore requiere login para escribir, queda guardado localmente en el navegador
+      }
+    };
 
     function updateTokenStatus() {
       const token = localStorage.getItem("alemancin_gh_token") || "";
@@ -683,6 +746,75 @@
       document.getElementById("product-count").textContent = "Error al conectar con la base de datos.";
     });
 
+    function getSelectedPrice(prodId, prefix = "") {
+      const prod = products.find(p => p.id === prodId);
+      const fallback = prod ? Number(prod.price) : 0;
+      const select = document.getElementById(`${prefix}var-${prodId}`) || document.getElementById(`var-${prodId}`);
+      if (!select) return fallback;
+      const opt = select.options[select.selectedIndex];
+      return opt && opt.dataset.price !== undefined ? Number(opt.dataset.price) : fallback;
+    }
+
+    window.updateDetailSimulator = (prodId) => {
+      const unitPrice = getSelectedPrice(prodId, "detail-");
+      const qtyInput = document.getElementById(`sim-qty-${prodId}`);
+      const subtotalEl = document.getElementById(`sim-subtotal-${prodId}`);
+      const discountRow = document.getElementById(`sim-discount-row-${prodId}`);
+      const discountEl = document.getElementById(`sim-discount-${prodId}`);
+      const totalEl = document.getElementById(`sim-total-${prodId}`);
+      const statusEl = document.getElementById(`sim-status-${prodId}`);
+      if (!qtyInput || !subtotalEl || !totalEl || !statusEl) return;
+
+      const qty = Math.max(1, Math.floor(Number(qtyInput.value) || 1));
+      const subtotal = unitPrice * qty;
+      const qualifies = qty >= 10;
+      const discount = qualifies ? Math.round(subtotal * 0.20) : 0;
+      const finalPrice = subtotal - discount;
+
+      subtotalEl.textContent = formatARS(subtotal);
+      totalEl.textContent = formatARS(finalPrice);
+
+      if (qualifies) {
+        discountRow?.classList.remove("hidden");
+        if (discountEl) discountEl.textContent = `-${formatARS(discount)}`;
+        statusEl.textContent = `✓ ¡20% OFF aplicado por llevar ${qty} iguales!`;
+        statusEl.className = "text-[11px] font-extrabold text-emerald-700";
+      } else {
+        discountRow?.classList.add("hidden");
+        const faltan = 10 - qty;
+        statusEl.textContent = `Sumá ${faltan} igual(es) más para activar el 20% OFF en este artículo.`;
+        statusEl.className = "text-[11px] font-semibold text-zinc-600";
+      }
+    };
+
+    window.stepDetailSimulator = (prodId, delta) => {
+      const qtyInput = document.getElementById(`sim-qty-${prodId}`);
+      if (!qtyInput) return;
+      const current = Math.max(1, Math.floor(Number(qtyInput.value) || 1));
+      qtyInput.value = Math.max(1, current + delta);
+      updateDetailSimulator(prodId);
+    };
+
+    window.addSimulatedToCart = (prodId) => {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const varSelect = document.getElementById(`detail-var-${prodId}`) || document.getElementById(`var-${prodId}`);
+      const variant = varSelect ? varSelect.value : "Estándar";
+      const unitPrice = getSelectedPrice(prodId, "detail-");
+      const qtyInput = document.getElementById(`sim-qty-${prodId}`);
+      const qty = Math.max(1, Math.floor(Number(qtyInput?.value) || 10));
+
+      const existing = cart.find(item => item.id === prod.id && item.variant === variant);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ id: prod.id, name: prod.name, price: unitPrice, variant, qty });
+      }
+      saveCart();
+      closeProductDetail();
+      toggleCart(true);
+    };
+
     window.updateCardPrice = (prodId, prefix = "") => {
       const select = document.getElementById(`${prefix}var-${prodId}`);
       const priceEl = document.getElementById(`${prefix}price-${prodId}`);
@@ -690,6 +822,9 @@
       const selectedOption = select.options[select.selectedIndex];
       const newPrice = Number(selectedOption.dataset.price);
       priceEl.textContent = formatARS(newPrice);
+      if (prefix === "detail-") {
+        updateDetailSimulator(prodId);
+      }
     };
 
     window.toggleMedia = (prodId, prefix = "") => {
@@ -722,6 +857,8 @@
       const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
       const hasVideo = p.video && p.video.trim() !== "";
       const isOut = p.stock === "Sin stock";
+      const likesCount = getProductLikes(p);
+      const liked = hasUserLiked(p.id);
 
       const modalContent = document.getElementById("product-detail-content");
       modalContent.innerHTML = `
@@ -741,18 +878,25 @@
 
         <div class="p-6 flex flex-col justify-between gap-5">
           <div>
-            <span class="text-xs font-bold ${isOut ? "text-rose-600" : "text-emerald-600"}">
-              ● ${p.stock || "En stock"}
-            </span>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-[#121215] mt-1 leading-snug">${p.name}</h3>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold ${isOut ? "text-rose-600" : "text-emerald-600"}">
+                ● ${p.stock || "En stock"}
+              </span>
+              <button type="button" data-like-btn="${p.id}" aria-pressed="${liked ? "true" : "false"}"
+                      onclick="toggleLike('${p.id}')"
+                      class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1.5 rounded-full border border-zinc-200 transition ${
+                        liked ? "bg-rose-50 text-rose-600 border-rose-200" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                      }">
+                <span data-like-heart>${liked ? "♥" : "♡"}</span>
+                <span>Me gusta</span>
+                <span data-like-count="${p.id}" class="bg-white/80 px-1.5 py-0.5 rounded-full text-[11px]">${likesCount}</span>
+              </button>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-[#121215] mt-2 leading-snug">${p.name}</h3>
 
             <div class="mt-3 flex items-baseline gap-2.5">
               <span id="detail-price-${p.id}" class="text-2xl font-extrabold text-[#8B467C]">${formatARS(initialPrice)}</span>
               ${hasDiscount ? `<span class="text-sm text-zinc-400 line-through">${formatARS(p.oldPrice)}</span>` : ""}
-            </div>
-
-            <div class="mt-3 bg-[#8B467C]/10 border border-[#8B467C]/30 text-[#121215] text-xs font-bold px-3 py-2 rounded-xl">
-              🎉 Promo por artículo: <strong>20% OFF</strong> llevando <strong>10 o más unidades iguales</strong> de este producto.
             </div>
 
             ${variants.length > 0 ? `
@@ -773,6 +917,49 @@
                 <p class="text-sm text-zinc-600 leading-relaxed whitespace-pre-line">${p.desc}</p>
               </div>
             ` : ""}
+
+            <!-- Simulador de 10+ unidades iguales -->
+            <div class="mt-4 p-3.5 rounded-2xl bg-[#8B467C]/8 border border-[#8B467C]/25 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-[#121215]">🧮 Simulador por cantidad (20% OFF desde 10 iguales)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="stepDetailSimulator('${p.id}', -1)"
+                        class="w-8 h-8 rounded-lg bg-white border border-zinc-300 font-extrabold text-sm hover:bg-zinc-100">-</button>
+                <input id="sim-qty-${p.id}" type="number" min="1" step="1" value="10"
+                       oninput="updateDetailSimulator('${p.id}')"
+                       class="w-16 h-8 text-center text-xs font-extrabold border border-zinc-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8B467C]" />
+                <button type="button" onclick="stepDetailSimulator('${p.id}', 1)"
+                        class="w-8 h-8 rounded-lg bg-white border border-zinc-300 font-extrabold text-sm hover:bg-zinc-100">+</button>
+                <button type="button" onclick="document.getElementById('sim-qty-${p.id}').value = 10; updateDetailSimulator('${p.id}');"
+                        class="px-2.5 h-8 rounded-lg bg-[#121215] text-[#E8C68E] text-[11px] font-extrabold hover:opacity-90 transition">
+                  Probar 10
+                </button>
+              </div>
+
+              <div class="text-xs space-y-1 pt-1">
+                <div class="flex justify-between text-zinc-600">
+                  <span>Subtotal:</span>
+                  <span id="sim-subtotal-${p.id}" class="font-bold">$0 ARS</span>
+                </div>
+                <div id="sim-discount-row-${p.id}" class="hidden flex justify-between text-emerald-700 font-bold">
+                  <span>Descuento 20% OFF:</span>
+                  <span id="sim-discount-${p.id}">-$0 ARS</span>
+                </div>
+                <div class="flex justify-between text-sm font-extrabold text-[#8B467C] pt-1 border-t border-[#8B467C]/15">
+                  <span>Te queda en:</span>
+                  <span id="sim-total-${p.id}">$0 ARS</span>
+                </div>
+                <p id="sim-status-${p.id}" class="text-[11px] font-extrabold text-emerald-700"></p>
+              </div>
+
+              ${!isOut ? `
+                <button type="button" onclick="addSimulatedToCart('${p.id}')"
+                        class="w-full py-2 rounded-xl text-xs font-extrabold bg-[#121215] hover:bg-[#26252E] text-white transition">
+                  Sumar esta cantidad al pedido +
+                </button>
+              ` : ""}
+            </div>
           </div>
 
           <div class="space-y-2.5 pt-3 border-t border-zinc-100">
@@ -782,7 +969,7 @@
                   ? "bg-zinc-200 text-zinc-400 cursor-not-allowed"
                   : "bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-sm"
               }">
-              ${isOut ? "Sin stock disponible" : "Agregar a mi pedido +"}
+              ${isOut ? "Sin stock disponible" : "Agregar 1 unidad a mi pedido +"}
             </button>
             <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola, quiero hacer lo que es un pedido. Consulto por: *${p.name}*`)}"
                target="_blank" rel="noopener"
@@ -793,6 +980,7 @@
         </div>
       `;
 
+      updateDetailSimulator(p.id);
       document.getElementById("product-detail-modal").classList.remove("hidden");
     };
 
@@ -810,7 +998,7 @@
         return matchCat && matchText;
       });
 
-      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Tocá una publicación para ver medidas`;
+      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Tocá una publicación para ver medidas y simular 10 unidades`;
       const grid = document.getElementById("products-grid");
 
       if (filtered.length === 0) {
@@ -828,6 +1016,8 @@
         const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
         const hasVideo = p.video && p.video.trim() !== "";
         const isOut = p.stock === "Sin stock";
+        const likesCount = getProductLikes(p);
+        const liked = hasUserLiked(p.id);
 
         return `
           <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden flex flex-col shadow-xs hover:shadow-md transition">
@@ -852,13 +1042,22 @@
 
             <div class="p-4 flex-1 flex flex-col justify-between gap-4">
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
                   <span class="text-[11px] font-semibold ${isOut ? "text-rose-600" : "text-emerald-600"}">
                     ● ${p.stock || "En stock"}
                   </span>
-                  <div class="flex items-center gap-1">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-like-btn="${p.id}" aria-pressed="${liked ? "true" : "false"}"
+                            onclick="event.stopPropagation(); toggleLike('${p.id}')"
+                            title="Dar me gusta a este producto"
+                            class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-full border border-zinc-200 transition ${
+                              liked ? "bg-rose-50 text-rose-600 border-rose-200" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                            }">
+                      <span data-like-heart>${liked ? "♥" : "♡"}</span>
+                      <span data-like-count="${p.id}">${likesCount}</span>
+                    </button>
                     <button onclick="openProductDetail('${p.id}')" class="text-[11px] font-bold text-[#8B467C] hover:underline">
-                      Ver medidas / info ↗
+                      Ver / simular ↗
                     </button>
                     ${isAdminLoggedIn ? `
                       <div class="relative">
@@ -1162,6 +1361,7 @@
     window.saveProduct = async (e) => {
       e.preventDefault();
       const id = document.getElementById("prod-id").value;
+      const existingProd = id ? products.find(item => item.id === id) : null;
       const data = {
         name: document.getElementById("prod-name").value.trim(),
         category: document.getElementById("prod-category").value,
@@ -1171,7 +1371,8 @@
         variants: document.getElementById("prod-variants").value.trim(),
         image: document.getElementById("prod-image").value.trim(),
         video: document.getElementById("prod-video").value.trim(),
-        desc: document.getElementById("prod-desc").value.trim()
+        desc: document.getElementById("prod-desc").value.trim(),
+        likes: existingProd ? Number(existingProd.likes || 0) : 0
       };
 
       if (id) {
@@ -1215,7 +1416,7 @@
       list.innerHTML = products.map(p => `
         <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
           <div>
-            <p class="font-bold">${p.name} ${p.video ? "🎥" : ""}</p>
+            <p class="font-bold">${p.name} ${p.video ? "🎥" : ""} · ♥ ${getProductLikes(p)}</p>
             <p class="text-zinc-500">${p.category} · ${formatARS(p.price)}</p>
           </div>
           <div class="flex gap-2">
