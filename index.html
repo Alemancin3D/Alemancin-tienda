@@ -104,7 +104,7 @@
         <span class="font-extrabold text-[#8B467C] bg-[#8B467C]/10 px-2.5 py-1 rounded-lg">01</span>
         <div>
           <p class="font-bold text-[#121215]">Tocá y revisá medidas</p>
-          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver foto/video en grande, detalles y simular 10 unidades.</p>
+          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver foto/video en pantalla completa y simular 10 unidades.</p>
         </div>
       </div>
       <div class="flex items-start gap-3">
@@ -228,10 +228,10 @@
     </div>
   </div>
 
-  <!-- Visor Ampliado (Foto y Video en grande) -->
-  <div id="media-lightbox-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-6">
-    <div onclick="closeMediaLightbox()" class="fixed inset-0 bg-black/90 backdrop-blur-xs"></div>
-    <div id="media-lightbox-content" class="relative w-full max-w-4xl z-10 flex flex-col items-center gap-3"></div>
+  <!-- Visor Pantalla Completa (Foto y Video en grande) -->
+  <div id="media-lightbox-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2 sm:p-5">
+    <div onclick="closeMediaLightbox()" class="fixed inset-0 bg-black/95 backdrop-blur-xs"></div>
+    <div id="media-lightbox-content" class="relative w-full h-full max-w-6xl z-10 flex flex-col items-center justify-between gap-3 py-2"></div>
   </div>
 
   <!-- Footer -->
@@ -843,12 +843,12 @@
         vidEl.pause();
         vidEl.classList.add("hidden");
         imgEl.classList.remove("hidden");
-        if (btnEl) btnEl.textContent = "Cambiar a video ▶";
+        if (btnEl) btnEl.textContent = "Ver video 360° ▶";
       } else {
         imgEl.classList.add("hidden");
         vidEl.classList.remove("hidden");
         vidEl.play();
-        if (btnEl) btnEl.textContent = "Cambiar a foto 📸";
+        if (btnEl) btnEl.textContent = "Ver foto 📸";
       }
     };
 
@@ -856,18 +856,18 @@
       const p = products.find(item => item.id === prodId);
       if (!p) return;
 
-      const imgUrl = p.image || "https://placehold.co/800x600/18171D/E8C68E?text=Impresiones+3D+Alemancin";
+      const imgUrl = p.image || "https://placehold.co/1200x900/18171D/E8C68E?text=Impresiones+3D+Alemancin";
       const hasVideo = p.video && p.video.trim() !== "";
       const detailVid = document.getElementById(`detail-vid-${prodId}`);
       const isCurrentlyVideo = hasVideo && (forceVideo || (detailVid && !detailVid.classList.contains("hidden")));
 
       const container = document.getElementById("media-lightbox-content");
       container.innerHTML = `
-        <div class="w-full flex items-center justify-between gap-2 text-white">
+        <div onclick="event.stopPropagation()" class="w-full flex items-center justify-between gap-2 text-white px-1">
           <div class="min-w-0">
             <p class="font-extrabold text-sm sm:text-base truncate">${p.name}</p>
             <p class="text-[11px] text-zinc-300">
-              ${hasVideo ? "Tocá la foto o el video para cambiar · " : ""}Vista ampliada
+              ${hasVideo ? "Tocá la foto o el video para cambiar · " : ""}Pantalla completa
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -884,15 +884,19 @@
           </div>
         </div>
 
-        <div class="w-full max-h-[82vh] rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-white/15 shadow-2xl">
+        <div onclick="closeMediaLightbox()" class="flex-1 w-full flex items-center justify-center overflow-hidden">
           <img id="lb-img" src="${imgUrl}" alt="${p.name}"
-               onclick="${hasVideo ? `switchLightboxMedia('${p.id}')` : ""}"
-               class="${isCurrentlyVideo ? "hidden" : ""} max-h-[82vh] w-auto max-w-full object-contain ${hasVideo ? "cursor-pointer" : ""}" />
+               onclick="${hasVideo ? `event.stopPropagation(); switchLightboxMedia('${p.id}')` : ""}"
+               class="${isCurrentlyVideo ? "hidden" : ""} max-h-[84vh] max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl ${hasVideo ? "cursor-pointer" : ""}" />
           ${hasVideo ? `
             <video id="lb-vid" src="${p.video}" controls autoplay loop playsinline
-                   onclick="switchLightboxMedia('${p.id}')"
-                   class="${isCurrentlyVideo ? "" : "hidden"} max-h-[82vh] w-auto max-w-full object-contain cursor-pointer"></video>
+                   onclick="event.stopPropagation(); switchLightboxMedia('${p.id}')"
+                   class="${isCurrentlyVideo ? "" : "hidden"} max-h-[84vh] max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl cursor-pointer"></video>
           ` : ""}
+        </div>
+
+        <div class="text-[11px] text-zinc-400 text-center">
+          ${hasVideo ? "Tocá la imagen para pasar al video · " : ""}Tocá afuera o la ✕ para volver
         </div>
       `;
 
@@ -945,14 +949,14 @@
       modalContent.innerHTML = `
         <div class="relative bg-zinc-900 flex items-center justify-center min-h-[300px] md:min-h-[440px] select-none">
           <img id="detail-img-${p.id}" src="${imgUrl}" alt="${p.name}"
-               onclick="${hasVideo ? `toggleMedia('${p.id}', 'detail-')` : `openMediaLightbox('${p.id}', false)`}"
-               title="${hasVideo ? "Tocá para pasar al video" : "Tocá para ampliar"}"
-               class="w-full h-full object-cover cursor-pointer" />
+               onclick="openMediaLightbox('${p.id}', false)"
+               title="Tocá para ver en pantalla completa"
+               class="w-full h-full object-cover cursor-zoom-in" />
           ${hasVideo ? `
             <video id="detail-vid-${p.id}" src="${p.video}" loop muted playsinline
-                   onclick="toggleMedia('${p.id}', 'detail-')"
-                   title="Tocá para volver a la foto"
-                   class="hidden w-full h-full object-cover cursor-pointer"></video>
+                   onclick="openMediaLightbox('${p.id}', true)"
+                   title="Tocá para ver en pantalla completa"
+                   class="hidden w-full h-full object-cover cursor-zoom-in"></video>
           ` : ""}
 
           <span class="absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white pointer-events-none">
@@ -963,12 +967,12 @@
             ${hasVideo ? `
               <button type="button" id="detail-media-btn-${p.id}" onclick="event.stopPropagation(); toggleMedia('${p.id}', 'detail-')"
                 class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
-                Cambiar a video ▶
+                Ver video 360° ▶
               </button>
             ` : `<span></span>`}
             <button type="button" onclick="event.stopPropagation(); openMediaLightbox('${p.id}')"
               class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#121215]/90 hover:bg-[#121215] text-[#E8C68E] border border-white/15 shadow-md transition">
-              🔍 Ampliar
+              ⛶ Pantalla completa
             </button>
           </div>
         </div>
