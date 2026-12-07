@@ -106,8 +106,8 @@
       <div class="flex items-start gap-3">
         <span class="font-extrabold text-[#8B467C] bg-[#8B467C]/10 px-2.5 py-1 rounded-lg">01</span>
         <div>
-          <p class="font-bold text-[#121215]">Tocá y revisá medidas</p>
-          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver foto/video en pantalla completa y simular 10 unidades.</p>
+          <p class="font-bold text-[#121215]">Tocá y revisá ángulos</p>
+          <p class="text-xs text-zinc-500">Mirá frente, espalda, costados y videos en pantalla completa y simulá 10 unidades.</p>
         </div>
       </div>
       <div class="flex items-start gap-3">
@@ -222,7 +222,7 @@
   <!-- Modal Detalle del Producto -->
   <div id="product-detail-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
     <div onclick="closeProductDetail()" class="fixed inset-0 bg-black/75 backdrop-blur-xs"></div>
-    <div class="relative max-w-3xl mx-auto my-6 sm:my-10 bg-white rounded-2xl shadow-2xl overflow-hidden z-10">
+    <div class="relative max-w-4xl mx-auto my-6 sm:my-10 bg-white rounded-2xl shadow-2xl overflow-hidden z-10">
       <button onclick="closeProductDetail()"
               class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-[#121215]/85 hover:bg-[#121215] text-white font-bold flex items-center justify-center shadow-md">
         ✕
@@ -231,10 +231,10 @@
     </div>
   </div>
 
-  <!-- Visor Pantalla Completa (Foto y Video en grande) -->
+  <!-- Visor Pantalla Completa (Galería de Fotos y Videos en grande) -->
   <div id="media-lightbox-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2 sm:p-5">
     <div onclick="closeMediaLightbox()" class="fixed inset-0 bg-black/95 backdrop-blur-xs"></div>
-    <div id="media-lightbox-content" class="relative w-full h-full max-w-6xl z-10 flex flex-col items-center justify-between gap-3 py-2"></div>
+    <div id="media-lightbox-content" class="relative w-full h-full max-w-6xl z-10 flex flex-col items-center justify-between gap-2.5 py-2"></div>
   </div>
 
   <!-- Footer -->
@@ -386,30 +386,36 @@
             <p class="text-[11px] text-zinc-500 mt-1">Si ponés <strong>Medida: Precio</strong>, al cliquear o elegir la medida se actualiza el precio automáticamente en ARS.</p>
           </div>
 
-          <!-- Subida directa de FOTO -->
+          <!-- Subida directa de VARIAS FOTOS -->
           <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-bold">📸 Foto principal (JPG, PNG, WEBP)</label>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold">📸 Fotos del modelo (frente, espalda, costados — podés subir varias)</label>
               <label class="cursor-pointer bg-[#121215] hover:bg-[#8B467C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-                <span>Subir foto desde mi dispositivo</span>
-                <input type="file" accept="image/*" class="hidden" onchange="uploadToGitHub(this, 'prod-image', 'img-upload-status')" />
+                <span>+ Subir fotos desde mi dispositivo</span>
+                <input type="file" accept="image/*" multiple class="hidden" onchange="uploadMultipleMediaToGitHub(this, 'image')" />
               </label>
             </div>
             <p id="img-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
-            <input id="prod-image" type="text" placeholder="Se completa solo al subir, o pegá una URL/nombre" class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50" />
+            <div id="admin-images-preview" class="flex flex-wrap gap-2"></div>
+            <textarea id="prod-image" rows="2" oninput="renderAdminMediaPreviews()"
+                      placeholder="Se completan solas al subir (una por línea o separadas por coma), o pegá URLs"
+                      class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50"></textarea>
           </div>
 
-          <!-- Subida directa de VIDEO -->
+          <!-- Subida directa de VIDEO(S) -->
           <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-bold">🎥 Video 360° opcional (MP4, MOV, WEBM)</label>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold">🎥 Video(s) 360° opcional (MP4, MOV, WEBM)</label>
               <label class="cursor-pointer bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
-                <span>Subir video desde mi dispositivo</span>
-                <input type="file" accept="video/*" class="hidden" onchange="uploadToGitHub(this, 'prod-video', 'vid-upload-status')" />
+                <span>+ Subir video(s) desde mi dispositivo</span>
+                <input type="file" accept="video/*" multiple class="hidden" onchange="uploadMultipleMediaToGitHub(this, 'video')" />
               </label>
             </div>
             <p id="vid-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
-            <input id="prod-video" type="text" placeholder="Opcional: se completa solo al subir un video" class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50" />
+            <div id="admin-videos-preview" class="flex flex-wrap gap-2"></div>
+            <textarea id="prod-video" rows="1" oninput="renderAdminMediaPreviews()"
+                      placeholder="Opcional: se completa solo al subir uno o más videos"
+                      class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50"></textarea>
           </div>
 
           <div class="sm:col-span-2">
@@ -455,6 +461,7 @@
 
     const GITHUB_REPO = "Alemancin3D/Alemancin-tienda";
     const WHATSAPP_NUMBER = "5491122373081";
+    const FALLBACK_IMG = "https://placehold.co/900x700/18171D/E8C68E?text=Impresiones+3D+Alemancin";
 
     let products = [];
     let selectedCategory = "Todos";
@@ -462,6 +469,11 @@
     let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
     let likedIds = JSON.parse(localStorage.getItem("alemancin_liked_ids") || "[]");
     let localLikesMap = JSON.parse(localStorage.getItem("alemancin_likes_map") || "{}");
+
+    // Estado de slides por producto para tarjetas, modal detalle y pantalla completa
+    const cardSlideState = {};
+    const detailSlideState = {};
+    let lightboxState = { prodId: null, index: 0 };
 
     // Música suave de ascensor con Web Audio API (activada al tocar el parlantecito)
     let audioCtx = null;
@@ -549,11 +561,176 @@
       updateMusicButtonUI();
     };
 
-    // Formato estricto en Pesos Argentinos (ARS) con punto de miles y sufijo ARS
     function formatARS(amount) {
       const num = Math.round(Number(amount) || 0);
       return "$" + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ARS";
     }
+
+    function splitMediaList(raw) {
+      if (!raw) return [];
+      if (Array.isArray(raw)) {
+        return raw.map(u => String(u || "").trim()).filter(Boolean);
+      }
+      return String(raw)
+        .split(/[\n,]+/)
+        .map(u => u.trim())
+        .filter(Boolean);
+    }
+
+    function getProductMedia(prod) {
+      const imgs = splitMediaList(prod?.image);
+      const vids = splitMediaList(prod?.video);
+      const items = [];
+
+      if (imgs.length > 0) {
+        imgs.forEach((url, idx) => {
+          items.push({
+            type: "image",
+            url,
+            label: imgs.length > 1 ? `Foto ${idx + 1}` : "Foto"
+          });
+        });
+      } else {
+        items.push({
+          type: "image",
+          url: FALLBACK_IMG,
+          label: "Foto"
+        });
+      }
+
+      vids.forEach((url, idx) => {
+        items.push({
+          type: "video",
+          url,
+          label: vids.length > 1 ? `Video ${idx + 1}` : "Video 360°"
+        });
+      });
+
+      return items;
+    }
+
+    window.renderAdminMediaPreviews = () => {
+      const imgs = splitMediaList(document.getElementById("prod-image")?.value);
+      const vids = splitMediaList(document.getElementById("prod-video")?.value);
+
+      const imgBox = document.getElementById("admin-images-preview");
+      if (imgBox) {
+        imgBox.innerHTML = imgs.map((url, idx) => `
+          <div class="relative group w-16 h-16 rounded-lg overflow-hidden border border-zinc-300 bg-zinc-100">
+            <img src="${url}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+            <button type="button" onclick="removeAdminMediaUrl('prod-image', ${idx})"
+                    title="Quitar foto"
+                    class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] font-bold flex items-center justify-center hover:bg-rose-600">
+              ✕
+            </button>
+            <span class="absolute bottom-0 left-0 right-0 bg-black/65 text-white text-[9px] font-bold text-center py-0.5">
+              #${idx + 1}
+            </span>
+          </div>
+        `).join("");
+      }
+
+      const vidBox = document.getElementById("admin-videos-preview");
+      if (vidBox) {
+        vidBox.innerHTML = vids.map((url, idx) => `
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 border border-zinc-300 text-[11px] font-bold text-zinc-800">
+            <span>🎥 Video ${idx + 1}</span>
+            <button type="button" onclick="removeAdminMediaUrl('prod-video', ${idx})"
+                    class="text-rose-600 hover:underline font-extrabold">✕</button>
+          </div>
+        `).join("");
+      }
+    };
+
+    window.removeAdminMediaUrl = (textareaId, idxToRemove) => {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      const list = splitMediaList(ta.value).filter((_, idx) => idx !== idxToRemove);
+      ta.value = list.join("\n");
+      renderAdminMediaPreviews();
+    };
+
+    window.uploadMultipleMediaToGitHub = async (inputEl, mediaType) => {
+      const files = Array.from(inputEl.files || []);
+      if (files.length === 0) return;
+
+      const token = localStorage.getItem("alemancin_gh_token");
+      if (!token) {
+        alert("Primero pegá y guardá tu Token de GitHub arriba en el recuadro amarillo.");
+        inputEl.value = "";
+        return;
+      }
+
+      const isVideo = mediaType === "video";
+      const targetInputId = isVideo ? "prod-video" : "prod-image";
+      const statusId = isVideo ? "vid-upload-status" : "img-upload-status";
+      const statusEl = document.getElementById(statusId);
+      const targetEl = document.getElementById(targetInputId);
+
+      const uploadedUrls = [];
+      let uploadedCount = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.size > 24 * 1024 * 1024) {
+          alert(`"${file.name}" pesa más de 24 MB y se omitió.`);
+          continue;
+        }
+
+        if (statusEl) {
+          statusEl.textContent = `Subiendo ${i + 1} de ${files.length}: "${file.name}"...`;
+        }
+
+        try {
+          const base64Content = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+
+          const cleanName = `${Date.now()}_${i + 1}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const filePath = `media/${cleanName}`;
+
+          const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`, {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `Subir ${mediaType}: ${cleanName}`,
+              content: base64Content
+            })
+          });
+
+          if (!res.ok) {
+            const errData = await res.json();
+            throw new Error(errData.message || "Error al subir a GitHub");
+          }
+
+          const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/${filePath}`;
+          uploadedUrls.push(rawUrl);
+          uploadedCount++;
+        } catch (err) {
+          console.error(err);
+          alert(`Error subiendo "${file.name}": ${err.message}`);
+        }
+      }
+
+      if (uploadedUrls.length > 0 && targetEl) {
+        const existing = splitMediaList(targetEl.value);
+        targetEl.value = [...existing, ...uploadedUrls].join("\n");
+        renderAdminMediaPreviews();
+      }
+
+      if (statusEl) {
+        statusEl.textContent = uploadedCount > 0
+          ? `✓ Se subieron ${uploadedCount} archivo(s) con éxito.`
+          : "No se subió ningún archivo.";
+      }
+      inputEl.value = "";
+    };
 
     function getProductLikes(prod) {
       const baseLikes = Number(prod?.likes || 0);
@@ -627,65 +804,6 @@
       alert("Token guardado correctamente en este navegador.");
     };
     updateTokenStatus();
-
-    window.uploadToGitHub = async (inputEl, targetInputId, statusId) => {
-      const file = inputEl.files[0];
-      if (!file) return;
-
-      const token = localStorage.getItem("alemancin_gh_token");
-      if (!token) {
-        alert("Primero pegá y guardá tu Token de GitHub arriba en el recuadro amarillo.");
-        inputEl.value = "";
-        return;
-      }
-
-      if (file.size > 24 * 1024 * 1024) {
-        alert("El archivo pesa más de 24 MB. Comprimilo un poco antes de subirlo.");
-        inputEl.value = "";
-        return;
-      }
-
-      const statusEl = document.getElementById(statusId);
-      statusEl.textContent = `Subiendo "${file.name}"... esperá unos segundos...`;
-
-      try {
-        const base64Content = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result.split(",")[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-
-        const cleanName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const filePath = `media/${cleanName}`;
-
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`, {
-          method: "PUT",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: `Subir media: ${cleanName}`,
-            content: base64Content
-          })
-        });
-
-        if (!res.ok) {
-          const errData = await res.json();
-          throw new Error(errData.message || "Error al subir a GitHub");
-        }
-
-        const rawUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/${filePath}`;
-        document.getElementById(targetInputId).value = rawUrl;
-        statusEl.textContent = `✓ Subido con éxito: ${file.name}`;
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = `✕ Error: ${err.message}. Verificá tu token de GitHub.`;
-      } finally {
-        inputEl.value = "";
-      }
-    };
 
     function parseVariants(rawStr, basePrice) {
       if (!rawStr) return [];
@@ -835,99 +953,186 @@
       }
     };
 
-    window.toggleMedia = (prodId, prefix = "") => {
-      const imgEl = document.getElementById(`${prefix}img-${prodId}`);
-      const vidEl = document.getElementById(`${prefix}vid-${prodId}`);
-      const btnEl = document.getElementById(`${prefix}media-btn-${prodId}`);
-      if (!imgEl || !vidEl) return;
+    function renderSlideBoxHTML(prod, idx, scope) {
+      const media = getProductMedia(prod);
+      const safeIdx = ((idx % media.length) + media.length) % media.length;
+      const item = media[safeIdx];
+      const hasMultiple = media.length > 1;
+      const isLightbox = scope === "lightbox";
 
-      const showingVideo = !vidEl.classList.contains("hidden");
-      if (showingVideo) {
-        vidEl.pause();
-        vidEl.classList.add("hidden");
-        imgEl.classList.remove("hidden");
-        if (btnEl) btnEl.textContent = "Ver video 360° ▶";
-      } else {
-        imgEl.classList.add("hidden");
-        vidEl.classList.remove("hidden");
-        vidEl.play();
-        if (btnEl) btnEl.textContent = "Ver foto 📸";
-      }
+      const prevFn = isLightbox
+        ? `event.stopPropagation(); stepLightboxSlide(-1)`
+        : scope === "detail"
+          ? `event.stopPropagation(); setDetailSlide('${prod.id}', ${safeIdx - 1})`
+          : `event.stopPropagation(); setCardSlide('${prod.id}', ${safeIdx - 1})`;
+
+      const nextFn = isLightbox
+        ? `event.stopPropagation(); stepLightboxSlide(1)`
+        : scope === "detail"
+          ? `event.stopPropagation(); setDetailSlide('${prod.id}', ${safeIdx + 1})`
+          : `event.stopPropagation(); setCardSlide('${prod.id}', ${safeIdx + 1})`;
+
+      const mediaClickFn = isLightbox
+        ? (hasMultiple ? `event.stopPropagation(); stepLightboxSlide(1)` : "")
+        : scope === "detail"
+          ? `event.stopPropagation(); openMediaLightbox('${prod.id}', ${safeIdx})`
+          : `openProductDetail('${prod.id}')`;
+
+      const mediaTag = item.type === "video"
+        ? `<video src="${item.url}" ${isLightbox ? "controls autoplay" : "autoplay muted"} loop playsinline
+                  ${mediaClickFn ? `onclick="${mediaClickFn}"` : ""}
+                  class="${isLightbox ? "max-h-[76vh] max-w-full w-auto h-auto rounded-2xl shadow-2xl" : "w-full h-full object-cover"} ${hasMultiple || scope === "detail" ? "cursor-pointer" : ""}"></video>`
+        : `<img src="${item.url}" alt="${prod.name} - ${item.label}"
+                ${mediaClickFn ? `onclick="${mediaClickFn}"` : ""}
+                title="${scope === "detail" ? "Tocá para ver en pantalla completa" : ""}"
+                class="${isLightbox ? "max-h-[76vh] max-w-full w-auto h-auto rounded-2xl shadow-2xl" : "w-full h-full object-cover"} ${hasMultiple || scope === "detail" ? "cursor-zoom-in" : ""}" />`;
+
+      const thumbsHTML = hasMultiple ? `
+        <div onclick="event.stopPropagation()" class="flex items-center justify-center gap-1.5 flex-wrap ${isLightbox ? "max-w-full overflow-x-auto py-1" : "mt-2"}">
+          ${media.map((m, mIdx) => {
+            const active = mIdx === safeIdx;
+            const onThumbClick = isLightbox
+              ? `setLightboxSlide(${mIdx})`
+              : scope === "detail"
+                ? `setDetailSlide('${prod.id}', ${mIdx})`
+                : `setCardSlide('${prod.id}', ${mIdx})`;
+
+            if (m.type === "video") {
+              return `
+                <button type="button" onclick="${onThumbClick}"
+                        class="px-2.5 h-10 rounded-lg text-[10px] font-extrabold border transition flex items-center gap-1 ${
+                          active
+                            ? "bg-[#8B467C] text-white border-[#E8C68E] shadow-sm"
+                            : isLightbox
+                              ? "bg-white/10 text-zinc-200 border-white/15 hover:bg-white/20"
+                              : "bg-zinc-100 text-zinc-700 border-zinc-300 hover:bg-zinc-200"
+                        }">
+                  <span>▶ ${m.label}</span>
+                </button>
+              `;
+            }
+
+            return `
+              <button type="button" onclick="${onThumbClick}"
+                      title="${m.label}"
+                      class="w-11 h-10 rounded-lg overflow-hidden border-2 transition shrink-0 ${
+                        active
+                          ? "border-[#E8C68E] ring-2 ring-[#8B467C]"
+                          : isLightbox
+                            ? "border-white/20 opacity-70 hover:opacity-100"
+                            : "border-zinc-200 opacity-75 hover:opacity-100"
+                      }">
+                <img src="${m.url}" alt="${m.label}" class="w-full h-full object-cover" />
+              </button>
+            `;
+          }).join("")}
+        </div>
+      ` : "";
+
+      return { mediaTag, thumbsHTML, prevFn, nextFn, hasMultiple, item, safeIdx, total: media.length };
+    }
+
+    window.setCardSlide = (prodId, idx) => {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const total = getProductMedia(prod).length;
+      cardSlideState[prodId] = ((idx % total) + total) % total;
+      const wrapper = document.getElementById(`card-media-box-${prodId}`);
+      if (!wrapper) return;
+      const info = renderSlideBoxHTML(prod, cardSlideState[prodId], "card");
+      const stage = wrapper.querySelector("[data-card-stage]");
+      const thumbs = wrapper.querySelector("[data-card-thumbs]");
+      const counter = wrapper.querySelector("[data-card-counter]");
+      if (stage) stage.innerHTML = info.mediaTag;
+      if (thumbs) thumbs.innerHTML = info.thumbsHTML;
+      if (counter) counter.textContent = `${info.safeIdx + 1}/${info.total}`;
     };
 
-    window.openMediaLightbox = (prodId, forceVideo = false) => {
-      const p = products.find(item => item.id === prodId);
-      if (!p) return;
+    window.setDetailSlide = (prodId, idx) => {
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      const total = getProductMedia(prod).length;
+      detailSlideState[prodId] = ((idx % total) + total) % total;
+      const wrapper = document.getElementById(`detail-media-box-${prodId}`);
+      if (!wrapper) return;
+      const info = renderSlideBoxHTML(prod, detailSlideState[prodId], "detail");
+      const stage = wrapper.querySelector("[data-detail-stage]");
+      const thumbs = wrapper.querySelector("[data-detail-thumbs]");
+      const counter = wrapper.querySelector("[data-detail-counter]");
+      if (stage) stage.innerHTML = info.mediaTag;
+      if (thumbs) thumbs.innerHTML = info.thumbsHTML;
+      if (counter) counter.textContent = `${info.item.label} (${info.safeIdx + 1}/${info.total})`;
+    };
 
-      const imgUrl = p.image || "https://placehold.co/1200x900/18171D/E8C68E?text=Impresiones+3D+Alemancin";
-      const hasVideo = p.video && p.video.trim() !== "";
-      const detailVid = document.getElementById(`detail-vid-${prodId}`);
-      const isCurrentlyVideo = hasVideo && (forceVideo || (detailVid && !detailVid.classList.contains("hidden")));
+    window.openMediaLightbox = (prodId, startIdx = null) => {
+      const prod = products.find(item => item.id === prodId);
+      if (!prod) return;
+      const initialIdx = startIdx !== null
+        ? startIdx
+        : (detailSlideState[prodId] ?? cardSlideState[prodId] ?? 0);
+      lightboxState = { prodId, index: initialIdx };
+      renderMediaLightbox();
+      document.getElementById("media-lightbox-modal").classList.remove("hidden");
+    };
 
+    window.setLightboxSlide = (idx) => {
+      const prod = products.find(item => item.id === lightboxState.prodId);
+      if (!prod) return;
+      const total = getProductMedia(prod).length;
+      lightboxState.index = ((idx % total) + total) % total;
+      renderMediaLightbox();
+    };
+
+    window.stepLightboxSlide = (delta) => {
+      setLightboxSlide(lightboxState.index + delta);
+    };
+
+    function renderMediaLightbox() {
+      const prod = products.find(item => item.id === lightboxState.prodId);
+      if (!prod) return;
+      const info = renderSlideBoxHTML(prod, lightboxState.index, "lightbox");
       const container = document.getElementById("media-lightbox-content");
+
       container.innerHTML = `
         <div onclick="event.stopPropagation()" class="w-full flex items-center justify-between gap-2 text-white px-1">
           <div class="min-w-0">
-            <p class="font-extrabold text-sm sm:text-base truncate">${p.name}</p>
+            <p class="font-extrabold text-sm sm:text-base truncate">${prod.name}</p>
             <p class="text-[11px] text-zinc-300">
-              ${hasVideo ? "Tocá la foto o el video para cambiar · " : ""}Pantalla completa
+              ${info.item.label} · ${info.safeIdx + 1} de ${info.total} · Pantalla completa
             </p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            ${hasVideo ? `
-              <button type="button" id="lb-switch-btn" onclick="switchLightboxMedia('${p.id}')"
-                      class="px-3.5 py-2 rounded-xl bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-extrabold transition shadow-md">
-                ${isCurrentlyVideo ? "Ver foto 📸" : "Ver video 360° ▶"}
-              </button>
-            ` : ""}
-            <button type="button" onclick="closeMediaLightbox()"
-                    class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
-              ✕
-            </button>
-          </div>
+          <button type="button" onclick="closeMediaLightbox()"
+                  class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition shrink-0">
+            ✕
+          </button>
         </div>
 
-        <div onclick="closeMediaLightbox()" class="flex-1 w-full flex items-center justify-center overflow-hidden">
-          <img id="lb-img" src="${imgUrl}" alt="${p.name}"
-               onclick="${hasVideo ? `event.stopPropagation(); switchLightboxMedia('${p.id}')` : ""}"
-               class="${isCurrentlyVideo ? "hidden" : ""} max-h-[84vh] max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl ${hasVideo ? "cursor-pointer" : ""}" />
-          ${hasVideo ? `
-            <video id="lb-vid" src="${p.video}" controls autoplay loop playsinline
-                   onclick="event.stopPropagation(); switchLightboxMedia('${p.id}')"
-                   class="${isCurrentlyVideo ? "" : "hidden"} max-h-[84vh] max-w-full w-auto h-auto object-contain rounded-2xl shadow-2xl cursor-pointer"></video>
+        <div onclick="closeMediaLightbox()" class="flex-1 w-full flex items-center justify-center relative overflow-hidden">
+          ${info.hasMultiple ? `
+            <button type="button" onclick="${info.prevFn}" aria-label="Anterior"
+                    class="absolute left-1 sm:left-3 z-20 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white font-extrabold text-lg flex items-center justify-center border border-white/20 transition">
+              ‹
+            </button>
+          ` : ""}
+          <div onclick="event.stopPropagation()" class="flex items-center justify-center max-w-full max-h-full">
+            ${info.mediaTag}
+          </div>
+          ${info.hasMultiple ? `
+            <button type="button" onclick="${info.nextFn}" aria-label="Siguiente"
+                    class="absolute right-1 sm:right-3 z-20 w-10 h-10 rounded-full bg-black/65 hover:bg-black/85 text-white font-extrabold text-lg flex items-center justify-center border border-white/20 transition">
+              ›
+            </button>
           ` : ""}
         </div>
 
-        <div class="text-[11px] text-zinc-400 text-center">
-          ${hasVideo ? "Tocá la imagen para pasar al video · " : ""}Tocá afuera o la ✕ para volver
+        <div onclick="event.stopPropagation()" class="w-full flex flex-col items-center gap-1.5">
+          ${info.thumbsHTML}
+          <p class="text-[11px] text-zinc-400 text-center">
+            ${info.hasMultiple ? "Usá las flechas, miniaturas o tocá la imagen para pasar · " : ""}Tocá afuera o la ✕ para volver
+          </p>
         </div>
       `;
-
-      document.getElementById("media-lightbox-modal").classList.remove("hidden");
-      if (isCurrentlyVideo) {
-        document.getElementById("lb-vid")?.play().catch(() => {});
-      }
-    };
-
-    window.switchLightboxMedia = (prodId) => {
-      const imgEl = document.getElementById("lb-img");
-      const vidEl = document.getElementById("lb-vid");
-      const btnEl = document.getElementById("lb-switch-btn");
-      if (!imgEl || !vidEl) return;
-
-      const showingVideo = !vidEl.classList.contains("hidden");
-      if (showingVideo) {
-        vidEl.pause();
-        vidEl.classList.add("hidden");
-        imgEl.classList.remove("hidden");
-        if (btnEl) btnEl.textContent = "Ver video 360° ▶";
-      } else {
-        imgEl.classList.add("hidden");
-        vidEl.classList.remove("hidden");
-        vidEl.play().catch(() => {});
-        if (btnEl) btnEl.textContent = "Ver foto 📸";
-      }
-    };
+    }
 
     window.closeMediaLightbox = () => {
       const modal = document.getElementById("media-lightbox-modal");
@@ -942,41 +1147,51 @@
       const variants = parseVariants(p.variants, p.price);
       const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
       const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
-      const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
-      const hasVideo = p.video && p.video.trim() !== "";
       const isOut = p.stock === "Sin stock";
       const likesCount = getProductLikes(p);
       const liked = hasUserLiked(p.id);
 
+      const currentIdx = detailSlideState[p.id] ?? cardSlideState[p.id] ?? 0;
+      const slideInfo = renderSlideBoxHTML(p, currentIdx, "detail");
+
       const modalContent = document.getElementById("product-detail-content");
       modalContent.innerHTML = `
-        <div class="relative bg-zinc-900 flex items-center justify-center min-h-[300px] md:min-h-[440px] select-none">
-          <img id="detail-img-${p.id}" src="${imgUrl}" alt="${p.name}"
-               onclick="openMediaLightbox('${p.id}', false)"
-               title="Tocá para ver en pantalla completa"
-               class="w-full h-full object-cover cursor-zoom-in" />
-          ${hasVideo ? `
-            <video id="detail-vid-${p.id}" src="${p.video}" loop muted playsinline
-                   onclick="openMediaLightbox('${p.id}', true)"
-                   title="Tocá para ver en pantalla completa"
-                   class="hidden w-full h-full object-cover cursor-zoom-in"></video>
-          ` : ""}
+        <div id="detail-media-box-${p.id}" class="relative bg-zinc-900 flex flex-col justify-between p-3 min-h-[340px] md:min-h-[470px] select-none">
+          <div class="flex items-center justify-between gap-2 z-10">
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white">
+              ${p.category}
+            </span>
+            <span data-detail-counter class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/85 text-[#E8C68E]">
+              ${slideInfo.item.label} (${slideInfo.safeIdx + 1}/${slideInfo.total})
+            </span>
+          </div>
 
-          <span class="absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white pointer-events-none">
-            ${p.category}
-          </span>
-
-          <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2 flex-wrap">
-            ${hasVideo ? `
-              <button type="button" id="detail-media-btn-${p.id}" onclick="event.stopPropagation(); toggleMedia('${p.id}', 'detail-')"
-                class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
-                Ver video 360° ▶
+          <div class="relative flex-1 my-2 rounded-xl overflow-hidden flex items-center justify-center bg-black/40">
+            ${slideInfo.hasMultiple ? `
+              <button type="button" onclick="${slideInfo.prevFn}" aria-label="Foto anterior"
+                      class="absolute left-2 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white font-extrabold flex items-center justify-center transition">
+                ‹
               </button>
-            ` : `<span></span>`}
-            <button type="button" onclick="event.stopPropagation(); openMediaLightbox('${p.id}')"
-              class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#121215]/90 hover:bg-[#121215] text-[#E8C68E] border border-white/15 shadow-md transition">
-              ⛶ Pantalla completa
-            </button>
+            ` : ""}
+            <div data-detail-stage class="w-full h-full flex items-center justify-center">
+              ${slideInfo.mediaTag}
+            </div>
+            ${slideInfo.hasMultiple ? `
+              <button type="button" onclick="${slideInfo.nextFn}" aria-label="Foto siguiente"
+                      class="absolute right-2 z-10 w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-white font-extrabold flex items-center justify-center transition">
+                ›
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="space-y-2 z-10">
+            <div data-detail-thumbs>${slideInfo.thumbsHTML}</div>
+            <div class="flex justify-end">
+              <button type="button" onclick="event.stopPropagation(); openMediaLightbox('${p.id}')"
+                class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#121215]/95 hover:bg-[#121215] text-[#E8C68E] border border-white/15 shadow-md transition">
+                ⛶ Pantalla completa
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1102,7 +1317,7 @@
         return matchCat && matchText;
       });
 
-      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Tocá una publicación para ver medidas y simular 10 unidades`;
+      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Tocá una publicación para ver todos los ángulos y simular 10 unidades`;
       const grid = document.getElementById("products-grid");
 
       if (filtered.length === 0) {
@@ -1117,31 +1332,44 @@
         const initialPrice = variants.length > 0 ? variants[0].price : Number(p.price);
         const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
         const discountPct = hasDiscount ? Math.round((1 - initialPrice / Number(p.oldPrice)) * 100) : 0;
-        const imgUrl = p.image || "https://placehold.co/600x450/18171D/E8C68E?text=Impresiones+3D+Alemancin";
-        const hasVideo = p.video && p.video.trim() !== "";
         const isOut = p.stock === "Sin stock";
         const likesCount = getProductLikes(p);
         const liked = hasUserLiked(p.id);
 
+        const cIdx = cardSlideState[p.id] || 0;
+        const slideInfo = renderSlideBoxHTML(p, cIdx, "card");
+
         return `
           <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden flex flex-col shadow-xs hover:shadow-md transition">
-            <div class="relative aspect-4/3 bg-zinc-900 overflow-hidden cursor-pointer" onclick="openProductDetail('${p.id}')">
-              <img id="img-${p.id}" src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover" />
-              ${hasVideo ? `
-                <video id="vid-${p.id}" src="${p.video}" loop muted playsinline class="hidden w-full h-full object-cover"></video>
-                <button id="media-btn-${p.id}" onclick="event.stopPropagation(); toggleMedia('${p.id}')"
-                  class="absolute bottom-3 right-3 text-[11px] font-extrabold px-3 py-1.5 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
-                  Ver video 360° ▶
-                </button>
-              ` : ""}
-              <span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/90 text-white shadow-xs">
-                ${p.category}
-              </span>
-              ${hasDiscount ? `
-                <span class="absolute top-3 right-3 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#8B467C] text-white shadow-xs">
-                  -${discountPct}% OFF
+            <div id="card-media-box-${p.id}" class="bg-zinc-900 p-2.5 select-none">
+              <div class="relative aspect-4/3 rounded-xl overflow-hidden bg-black/40 cursor-pointer" onclick="openProductDetail('${p.id}')">
+                <div data-card-stage class="w-full h-full flex items-center justify-center">
+                  ${slideInfo.mediaTag}
+                </div>
+                ${slideInfo.hasMultiple ? `
+                  <button type="button" onclick="${slideInfo.prevFn}" aria-label="Anterior"
+                    class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white font-extrabold text-sm flex items-center justify-center transition">
+                    ‹
+                  </button>
+                  <button type="button" onclick="${slideInfo.nextFn}" aria-label="Siguiente"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/65 hover:bg-black/85 text-white font-extrabold text-sm flex items-center justify-center transition">
+                    ›
+                  </button>
+                ` : ""}
+                <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/90 text-white shadow-xs">
+                  ${p.category}
                 </span>
-              ` : ""}
+                ${hasDiscount ? `
+                  <span class="absolute top-2.5 right-2.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#8B467C] text-white shadow-xs">
+                    -${discountPct}% OFF
+                  </span>
+                ` : `
+                  <span data-card-counter class="absolute bottom-2.5 right-2.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#121215]/85 text-[#E8C68E]">
+                    ${slideInfo.safeIdx + 1}/${slideInfo.total}
+                  </span>
+                `}
+              </div>
+              <div data-card-thumbs>${slideInfo.thumbsHTML}</div>
             </div>
 
             <div class="p-4 flex-1 flex flex-col justify-between gap-4">
@@ -1465,6 +1693,9 @@
       e.preventDefault();
       const id = document.getElementById("prod-id").value;
       const existingProd = id ? products.find(item => item.id === id) : null;
+      const imgs = splitMediaList(document.getElementById("prod-image").value);
+      const vids = splitMediaList(document.getElementById("prod-video").value);
+
       const data = {
         name: document.getElementById("prod-name").value.trim(),
         category: document.getElementById("prod-category").value,
@@ -1472,8 +1703,8 @@
         price: Number(document.getElementById("prod-price").value),
         oldPrice: Number(document.getElementById("prod-old-price").value) || null,
         variants: document.getElementById("prod-variants").value.trim(),
-        image: document.getElementById("prod-image").value.trim(),
-        video: document.getElementById("prod-video").value.trim(),
+        image: imgs.length > 1 ? imgs : (imgs[0] || ""),
+        video: vids.length > 1 ? vids : (vids[0] || ""),
         desc: document.getElementById("prod-desc").value.trim(),
         likes: existingProd ? Number(existingProd.likes || 0) : 0
       };
@@ -1496,9 +1727,10 @@
       document.getElementById("prod-price").value = p.price;
       document.getElementById("prod-old-price").value = p.oldPrice || "";
       document.getElementById("prod-variants").value = p.variants || "";
-      document.getElementById("prod-image").value = p.image || "";
-      document.getElementById("prod-video").value = p.video || "";
+      document.getElementById("prod-image").value = splitMediaList(p.image).join("\n");
+      document.getElementById("prod-video").value = splitMediaList(p.video).join("\n");
       document.getElementById("prod-desc").value = p.desc || "";
+      renderAdminMediaPreviews();
     };
 
     window.deleteProduct = async (id) => {
@@ -1512,25 +1744,31 @@
       document.getElementById("prod-id").value = "";
       document.getElementById("img-upload-status").textContent = "";
       document.getElementById("vid-upload-status").textContent = "";
+      renderAdminMediaPreviews();
     };
 
     function renderAdminList() {
       const list = document.getElementById("admin-products-list");
-      list.innerHTML = products.map(p => `
-        <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
-          <div>
-            <p class="font-bold">${p.name} ${p.video ? "🎥" : ""} · ♥ ${getProductLikes(p)}</p>
-            <p class="text-zinc-500">${p.category} · ${formatARS(p.price)}</p>
+      list.innerHTML = products.map(p => {
+        const imgCount = splitMediaList(p.image).length;
+        const vidCount = splitMediaList(p.video).length;
+        return `
+          <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
+            <div>
+              <p class="font-bold">${p.name} ${imgCount > 1 ? `(${imgCount} fotos)` : ""} ${vidCount > 0 ? `🎥 (${vidCount})` : ""} · ♥ ${getProductLikes(p)}</p>
+              <p class="text-zinc-500">${p.category} · ${formatARS(p.price)}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
+              <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold rounded">Borrar</button>
+            </div>
           </div>
-          <div class="flex gap-2">
-            <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
-            <button onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 bg-rose-100 text-rose-700 font-bold rounded">Borrar</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     renderCart();
+    renderAdminMediaPreviews();
   </script>
 </body>
 </html>
