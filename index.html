@@ -104,7 +104,7 @@
         <span class="font-extrabold text-[#8B467C] bg-[#8B467C]/10 px-2.5 py-1 rounded-lg">01</span>
         <div>
           <p class="font-bold text-[#121215]">Tocá y revisá medidas</p>
-          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver detalles, video 360° y simular 10 unidades.</p>
+          <p class="text-xs text-zinc-500">Abrí cualquier producto para ver foto/video en grande, detalles y simular 10 unidades.</p>
         </div>
       </div>
       <div class="flex items-start gap-3">
@@ -226,6 +226,12 @@
       </button>
       <div id="product-detail-content" class="grid grid-cols-1 md:grid-cols-2"></div>
     </div>
+  </div>
+
+  <!-- Visor Ampliado (Foto y Video en grande) -->
+  <div id="media-lightbox-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-3 sm:p-6">
+    <div onclick="closeMediaLightbox()" class="fixed inset-0 bg-black/90 backdrop-blur-xs"></div>
+    <div id="media-lightbox-content" class="relative w-full max-w-4xl z-10 flex flex-col items-center gap-3"></div>
   </div>
 
   <!-- Footer -->
@@ -546,7 +552,6 @@
       return "$" + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " ARS";
     }
 
-    // Likes por producto (con respaldo local si Firestore bloquea escrituras públicas)
     function getProductLikes(prod) {
       const baseLikes = Number(prod?.likes || 0);
       const localDelta = Number(localLikesMap[prod?.id] || 0);
@@ -603,7 +608,7 @@
         localLikesMap[prodId] = 0;
         localStorage.setItem("alemancin_likes_map", JSON.stringify(localLikesMap));
       } catch (err) {
-        // Si Firestore requiere login para escribir, queda guardado localmente en el navegador
+        // Queda guardado localmente si Firestore requiere sesión
       }
     };
 
@@ -831,20 +836,96 @@
       const imgEl = document.getElementById(`${prefix}img-${prodId}`);
       const vidEl = document.getElementById(`${prefix}vid-${prodId}`);
       const btnEl = document.getElementById(`${prefix}media-btn-${prodId}`);
-      if (!imgEl || !vidEl || !btnEl) return;
+      if (!imgEl || !vidEl) return;
 
       const showingVideo = !vidEl.classList.contains("hidden");
       if (showingVideo) {
         vidEl.pause();
         vidEl.classList.add("hidden");
         imgEl.classList.remove("hidden");
-        btnEl.textContent = "Ver video 360° ▶";
+        if (btnEl) btnEl.textContent = "Cambiar a video ▶";
       } else {
         imgEl.classList.add("hidden");
         vidEl.classList.remove("hidden");
         vidEl.play();
-        btnEl.textContent = "Ver foto 📸";
+        if (btnEl) btnEl.textContent = "Cambiar a foto 📸";
       }
+    };
+
+    window.openMediaLightbox = (prodId, forceVideo = false) => {
+      const p = products.find(item => item.id === prodId);
+      if (!p) return;
+
+      const imgUrl = p.image || "https://placehold.co/800x600/18171D/E8C68E?text=Impresiones+3D+Alemancin";
+      const hasVideo = p.video && p.video.trim() !== "";
+      const detailVid = document.getElementById(`detail-vid-${prodId}`);
+      const isCurrentlyVideo = hasVideo && (forceVideo || (detailVid && !detailVid.classList.contains("hidden")));
+
+      const container = document.getElementById("media-lightbox-content");
+      container.innerHTML = `
+        <div class="w-full flex items-center justify-between gap-2 text-white">
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm sm:text-base truncate">${p.name}</p>
+            <p class="text-[11px] text-zinc-300">
+              ${hasVideo ? "Tocá la foto o el video para cambiar · " : ""}Vista ampliada
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${hasVideo ? `
+              <button type="button" id="lb-switch-btn" onclick="switchLightboxMedia('${p.id}')"
+                      class="px-3.5 py-2 rounded-xl bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-extrabold transition shadow-md">
+                ${isCurrentlyVideo ? "Ver foto 📸" : "Ver video 360° ▶"}
+              </button>
+            ` : ""}
+            <button type="button" onclick="closeMediaLightbox()"
+                    class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center transition">
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full max-h-[82vh] rounded-2xl overflow-hidden bg-black flex items-center justify-center border border-white/15 shadow-2xl">
+          <img id="lb-img" src="${imgUrl}" alt="${p.name}"
+               onclick="${hasVideo ? `switchLightboxMedia('${p.id}')` : ""}"
+               class="${isCurrentlyVideo ? "hidden" : ""} max-h-[82vh] w-auto max-w-full object-contain ${hasVideo ? "cursor-pointer" : ""}" />
+          ${hasVideo ? `
+            <video id="lb-vid" src="${p.video}" controls autoplay loop playsinline
+                   onclick="switchLightboxMedia('${p.id}')"
+                   class="${isCurrentlyVideo ? "" : "hidden"} max-h-[82vh] w-auto max-w-full object-contain cursor-pointer"></video>
+          ` : ""}
+        </div>
+      `;
+
+      document.getElementById("media-lightbox-modal").classList.remove("hidden");
+      if (isCurrentlyVideo) {
+        document.getElementById("lb-vid")?.play().catch(() => {});
+      }
+    };
+
+    window.switchLightboxMedia = (prodId) => {
+      const imgEl = document.getElementById("lb-img");
+      const vidEl = document.getElementById("lb-vid");
+      const btnEl = document.getElementById("lb-switch-btn");
+      if (!imgEl || !vidEl) return;
+
+      const showingVideo = !vidEl.classList.contains("hidden");
+      if (showingVideo) {
+        vidEl.pause();
+        vidEl.classList.add("hidden");
+        imgEl.classList.remove("hidden");
+        if (btnEl) btnEl.textContent = "Ver video 360° ▶";
+      } else {
+        imgEl.classList.add("hidden");
+        vidEl.classList.remove("hidden");
+        vidEl.play().catch(() => {});
+        if (btnEl) btnEl.textContent = "Ver foto 📸";
+      }
+    };
+
+    window.closeMediaLightbox = () => {
+      const modal = document.getElementById("media-lightbox-modal");
+      modal.querySelectorAll("video").forEach(v => v.pause());
+      modal.classList.add("hidden");
     };
 
     window.openProductDetail = (prodId) => {
@@ -862,18 +943,34 @@
 
       const modalContent = document.getElementById("product-detail-content");
       modalContent.innerHTML = `
-        <div class="relative bg-zinc-900 flex items-center justify-center min-h-[280px] md:min-h-[420px]">
-          <img id="detail-img-${p.id}" src="${imgUrl}" alt="${p.name}" class="w-full h-full object-cover" />
+        <div class="relative bg-zinc-900 flex items-center justify-center min-h-[300px] md:min-h-[440px] select-none">
+          <img id="detail-img-${p.id}" src="${imgUrl}" alt="${p.name}"
+               onclick="${hasVideo ? `toggleMedia('${p.id}', 'detail-')` : `openMediaLightbox('${p.id}', false)`}"
+               title="${hasVideo ? "Tocá para pasar al video" : "Tocá para ampliar"}"
+               class="w-full h-full object-cover cursor-pointer" />
           ${hasVideo ? `
-            <video id="detail-vid-${p.id}" src="${p.video}" loop muted playsinline class="hidden w-full h-full object-cover"></video>
-            <button id="detail-media-btn-${p.id}" onclick="toggleMedia('${p.id}', 'detail-')"
-              class="absolute bottom-4 left-4 text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
-              Ver video 360° ▶
-            </button>
+            <video id="detail-vid-${p.id}" src="${p.video}" loop muted playsinline
+                   onclick="toggleMedia('${p.id}', 'detail-')"
+                   title="Tocá para volver a la foto"
+                   class="hidden w-full h-full object-cover cursor-pointer"></video>
           ` : ""}
-          <span class="absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white">
+
+          <span class="absolute top-4 left-4 text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white pointer-events-none">
             ${p.category}
           </span>
+
+          <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2 flex-wrap">
+            ${hasVideo ? `
+              <button type="button" id="detail-media-btn-${p.id}" onclick="event.stopPropagation(); toggleMedia('${p.id}', 'detail-')"
+                class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#8B467C] hover:bg-[#9D508C] text-white shadow-md transition">
+                Cambiar a video ▶
+              </button>
+            ` : `<span></span>`}
+            <button type="button" onclick="event.stopPropagation(); openMediaLightbox('${p.id}')"
+              class="text-xs font-extrabold px-3.5 py-2 rounded-full bg-[#121215]/90 hover:bg-[#121215] text-[#E8C68E] border border-white/15 shadow-md transition">
+              🔍 Ampliar
+            </button>
+          </div>
         </div>
 
         <div class="p-6 flex flex-col justify-between gap-5">
@@ -1179,7 +1276,6 @@
       renderCart();
     }
 
-    // Descuento del 20% OFF EXCLUSIVAMENTE por cada artículo (mismo producto + misma opción) con 10 o más unidades iguales
     function getItemPricing(item) {
       const lineSubtotal = item.price * item.qty;
       const qualifies = item.qty >= 10;
