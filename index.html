@@ -143,7 +143,7 @@
            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#8B467C]/12 hover:bg-[#8B467C]/20 text-[#8B467C] border border-[#8B467C]/30 transition">
           <span>✨ Pedir personalizado ↗</span>
         </a>
-        <input id="search-input" type="text" placeholder="Buscar figura, vaso, mate, soporte, adorno..."
+        <input id="search-input" type="text" placeholder="Buscar figura, set, vaso, mate, soporte..."
                oninput="renderProducts()"
                class="w-full sm:w-72 px-4 py-2.5 text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B467C]" />
       </div>
@@ -363,7 +363,7 @@
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Nombre del producto *</label>
-            <input id="prod-name" required type="text" placeholder="Ej: Soporte para joystick / Chop 3D" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-name" required type="text" placeholder="Ej: Set de 3 figuras / Soporte para joystick" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Categoría *</label>
@@ -383,20 +383,20 @@
             </select>
           </div>
           <div>
-            <label class="text-xs font-bold">Precio base en ARS (opcional si cada medida tiene precio)</label>
-            <input id="prod-price" type="number" min="0" placeholder="28000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <label class="text-xs font-bold">Precio base en ARS (opcional si cada opción tiene precio)</label>
+            <input id="prod-price" type="number" min="0" placeholder="30000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Precio anterior tachado en ARS (opcional)</label>
             <input id="prod-old-price" type="number" min="0" placeholder="42000" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
 
-          <!-- Medidas y precios individuales con selector 1 al 10 al costadito -->
+          <!-- Medidas / sets / unidades y precio individual con selector 1 al 10 al costadito -->
           <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div>
-                <label class="text-xs font-bold text-[#121215]">📏 Medidas y precio de cada una</label>
-                <p class="text-[11px] text-zinc-500">Elegí cuántas medidas/precios querés cargar (del 1 al 10) y completá cada fila.</p>
+                <label class="text-xs font-bold text-[#121215]">📏 Medidas, sets o unidades y precio de cada opción</label>
+                <p class="text-[11px] text-zinc-500">Elegí cuántas opciones querés cargar (del 1 al 10). Ej: "Set x3 figuras" ($30000) y "1 unidad (suelta)" ($12000).</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[11px] font-bold text-zinc-700">Cantidad:</span>
@@ -457,7 +457,7 @@
 
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Descripción breve</label>
-            <textarea id="prod-desc" rows="2" placeholder="Medidas, material PLA, detalles del personaje..." class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white"></textarea>
+            <textarea id="prod-desc" rows="2" placeholder="Medidas, material PLA, detalles del set o unidad..." class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white"></textarea>
           </div>
           <div class="sm:col-span-2 flex gap-2">
             <button type="submit" class="flex-1 bg-[#8B467C] hover:bg-[#9D508C] text-white font-bold py-2.5 rounded-lg text-sm transition">
@@ -896,7 +896,7 @@
       const rows = readCurrentVariantRowsValues();
       const parts = rows
         .filter(r => r.label || r.price)
-        .map(r => r.price ? `${r.label || "Medida"}: ${r.price}` : r.label);
+        .map(r => r.price ? `${r.label || "Opción"}: ${r.price}` : r.label);
       hiddenEl.value = parts.join(", ");
     };
 
@@ -911,23 +911,30 @@
       }
 
       const existing = presetItems || readCurrentVariantRowsValues();
+      const placeholders = [
+        { label: "Ej: Set x3 figuras", price: "30000" },
+        { label: "Ej: 1 unidad (suelta)", price: "12000" },
+        { label: "Ej: 1 litro / Grande", price: "38000" }
+      ];
+
       const html = [];
       for (let i = 0; i < safeCount; i++) {
         const item = existing[i] || { label: "", price: "" };
+        const ph = placeholders[i] || { label: `Ej: Opción #${i + 1}`, price: "15000" };
         html.push(`
           <div data-variant-row class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-zinc-50 p-2 rounded-lg border border-zinc-200">
             <div class="sm:col-span-7">
-              <label class="block text-[10px] font-bold text-zinc-500 mb-0.5">Medida / opción #${i + 1}</label>
+              <label class="block text-[10px] font-bold text-zinc-500 mb-0.5">Set / unidad / medida #${i + 1}</label>
               <input type="text" data-var-label value="${item.label.replace(/"/g, "&quot;")}"
                      oninput="syncVariantsHiddenField()"
-                     placeholder="Ej: 1 litro / 650 ml / 500 ml"
+                     placeholder="${ph.label}"
                      class="w-full px-2.5 py-1.5 text-xs font-semibold border border-zinc-300 rounded-lg bg-white" />
             </div>
             <div class="sm:col-span-5">
               <label class="block text-[10px] font-bold text-zinc-500 mb-0.5">Precio (ARS)</label>
               <input type="number" min="0" step="1" data-var-price value="${item.price}"
                      oninput="syncVariantsHiddenField()"
-                     placeholder="Ej: 38000"
+                     placeholder="${ph.price}"
                      class="w-full px-2.5 py-1.5 text-xs font-extrabold border border-zinc-300 rounded-lg bg-white" />
             </div>
           </div>
@@ -979,7 +986,6 @@
       if (sortOrder === "price-asc") {
         return copy.sort((a, b) => getDisplayPriceForProduct(a) - getDisplayPriceForProduct(b));
       }
-      // Orden de carga: respeta el orden en que fueron subidos (más recientes primero o por createdAt)
       return copy.sort((a, b) => getCreatedOrderValue(b) - getCreatedOrderValue(a));
     }
 
@@ -1393,14 +1399,14 @@
 
             ${variants.length > 0 ? `
               <div class="mt-4">
-                <label class="block text-xs font-extrabold text-zinc-700 mb-1.5">Elegí medida / opción:</label>
+                <label class="block text-xs font-extrabold text-zinc-700 mb-1.5">Elegí set, unidad o medida:</label>
                 <select id="detail-var-${p.id}" onchange="updateCardPrice('${p.id}', 'detail-')"
                         class="w-full text-sm border border-zinc-300 rounded-xl px-3 py-2.5 bg-zinc-50 font-semibold">
                   ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label} — ${formatARS(v.price)}</option>`).join("")}
                 </select>
               </div>
             ` : `
-              <p class="mt-4 text-xs text-zinc-500 font-medium">Modelo único sin medidas alternativas.</p>
+              <p class="mt-4 text-xs text-zinc-500 font-medium">Modelo único sin variantes alternativas.</p>
             `}
 
             ${p.desc ? `
@@ -1487,12 +1493,12 @@
       const filtered = products.filter(p => {
         const normCat = normalizeCategoryName(p.category);
         const matchCat = selectedCategory === "Todos" || normCat === selectedCategory;
-        const matchText = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
+        const matchText = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search) || (p.variants || "").toLowerCase().includes(search);
         return matchCat && matchText;
       });
       const ordered = getSortedProducts(filtered);
 
-      document.getElementById("product-count").textContent = `Mostrando ${ordered.length} producto(s) · Precios en ARS · Elegí una medida para ver su precio al instante`;
+      document.getElementById("product-count").textContent = `Mostrando ${ordered.length} producto(s) · Precios en ARS · Elegí una opción para ver su precio al instante`;
       const grid = document.getElementById("products-grid");
 
       if (ordered.length === 0) {
@@ -1601,7 +1607,7 @@
 
                 ${variants.length > 0 ? `
                   <div class="mt-3">
-                    <label class="block text-[11px] font-bold text-zinc-600 mb-1">Elegí medida / opción:</label>
+                    <label class="block text-[11px] font-bold text-zinc-600 mb-1">Elegí set, unidad o medida:</label>
                     <select id="var-${p.id}" onchange="updateCardPrice('${p.id}')" class="w-full text-xs border border-zinc-300 rounded-lg px-2.5 py-2 bg-zinc-50 font-semibold">
                       ${variants.map(v => `<option value="${v.label}" data-price="${v.price}">${v.label} — ${formatARS(v.price)}</option>`).join("")}
                     </select>
@@ -1880,7 +1886,7 @@
       const effectiveBasePrice = rawBasePrice > 0 ? rawBasePrice : (pricedVar ? pricedVar.price : 0);
 
       if (effectiveBasePrice <= 0) {
-        alert("Poné un precio base o indicá el precio en al menos una medida.");
+        alert("Poné un precio base o indicá el precio en al menos una opción.");
         return;
       }
 
