@@ -81,7 +81,7 @@
           Elegí tus piezas en 3D y armá tu pedido al instante.
         </h2>
         <p class="text-zinc-300 text-sm sm:text-base leading-relaxed">
-          Figuras, mates, vasos, juguetes articulados, moldes, llaveros personalizados y repuestos en 3D en pesos argentinos. Llevando <strong>10 o más unidades iguales de un mismo artículo</strong> tenés <strong>20% OFF</strong> en ese artículo.
+          Figuras, vasos y mates, juguetes articulados, accesorios, adornos, soportes, llaveros, moldes y más en pesos argentinos. Llevando <strong>10 o más unidades iguales de un mismo artículo</strong> tenés <strong>20% OFF</strong> en ese artículo.
         </p>
       </div>
       <div class="flex flex-wrap gap-2.5">
@@ -143,7 +143,7 @@
            class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-[#8B467C]/12 hover:bg-[#8B467C]/20 text-[#8B467C] border border-[#8B467C]/30 transition">
           <span>✨ Pedir personalizado ↗</span>
         </a>
-        <input id="search-input" type="text" placeholder="Buscar figura, mate, vaso, llavero..."
+        <input id="search-input" type="text" placeholder="Buscar figura, vaso, mate, soporte, adorno..."
                oninput="renderProducts()"
                class="w-full sm:w-72 px-4 py-2.5 text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B467C]" />
       </div>
@@ -167,11 +167,9 @@
           class="hidden absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-zinc-200 py-2 z-30">
           <button onclick="selectCategory('Todos')" class="w-full text-left px-4 py-2.5 text-xs font-bold hover:bg-zinc-100 text-[#121215]">Todos</button>
           <button onclick="selectCategory('Figuras')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Figuras</button>
-          <button onclick="selectCategory('Mates')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Mates</button>
-          <button onclick="selectCategory('Vasos')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Vasos</button>
+          <button onclick="selectCategory('Vasos y mates')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Vasos y mates</button>
           <button onclick="selectCategory('Juguetes articulados')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Juguetes articulados</button>
-          <button onclick="selectCategory('Llaveros personalizados')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Llaveros personalizados</button>
-          <button onclick="selectCategory('Moldes')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Moldes</button>
+          <button onclick="selectCategory('Otros')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Otros</button>
         </div>
       </div>
     </div>
@@ -246,7 +244,7 @@
              class="w-16 h-16 rounded-2xl object-contain bg-[#1C1B22] p-1.5 border border-[#8B467C]/40" />
         <div>
           <p class="font-extrabold text-white text-lg">Impresiones 3D Alemancin</p>
-          <p class="text-xs text-zinc-400 mt-1">Figuras · Mates · Vasos · Juguetes articulados · Llaveros personalizados · Moldes · Repuestos 3D</p>
+          <p class="text-xs text-zinc-400 mt-1">Figuras · Vasos y mates · Juguetes articulados · Accesorios, adornos, soportes, llaveros, moldes y otros</p>
           <div class="flex flex-wrap items-center gap-4 mt-3 text-xs font-semibold">
             <a href="https://www.instagram.com/alemancin.store/" target="_blank" rel="noopener" class="hover:text-[#E8C68E] underline">Instagram (@alemancin.store)</a>
             <a href="https://www.tiktok.com/@alemancin.store?lang=es" target="_blank" rel="noopener" class="hover:text-[#E8C68E] underline">TikTok (@alemancin.store)</a>
@@ -351,17 +349,15 @@
           <input type="hidden" id="prod-id" />
           <div class="sm:col-span-2">
             <label class="text-xs font-bold">Nombre del producto *</label>
-            <input id="prod-name" required type="text" placeholder="Ej: Chop de Independiente 3D" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
+            <input id="prod-name" required type="text" placeholder="Ej: Soporte para joystick / Chop 3D" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white" />
           </div>
           <div>
             <label class="text-xs font-bold">Categoría *</label>
             <select id="prod-category" class="w-full mt-1 px-3 py-2 text-sm border rounded-lg bg-white">
               <option value="Figuras">Figuras</option>
-              <option value="Mates">Mates</option>
-              <option value="Vasos">Vasos</option>
+              <option value="Vasos y mates">Vasos y mates</option>
               <option value="Juguetes articulados">Juguetes articulados</option>
-              <option value="Llaveros personalizados">Llaveros personalizados</option>
-              <option value="Moldes">Moldes</option>
+              <option value="Otros">Otros</option>
             </select>
           </div>
           <div>
@@ -941,6 +937,14 @@
       return 0;
     }
 
+    function normalizeCategoryName(cat) {
+      if (!cat) return "Otros";
+      if (cat === "Mates" || cat === "Vasos" || cat === "Vasos y mates") return "Vasos y mates";
+      if (cat === "Figuras") return "Figuras";
+      if (cat === "Juguetes articulados") return "Juguetes articulados";
+      return "Otros";
+    }
+
     window.toggleCategoryMenu = () => {
       document.getElementById("category-dropdown")?.classList.toggle("hidden");
     };
@@ -1275,6 +1279,7 @@
       const isOut = p.stock === "Sin stock";
       const likesCount = getProductLikes(p);
       const liked = hasUserLiked(p.id);
+      const catLabel = normalizeCategoryName(p.category);
 
       const currentIdx = detailSlideState[p.id] ?? cardSlideState[p.id] ?? 0;
       const slideInfo = renderSlideBoxHTML(p, currentIdx, "detail");
@@ -1284,7 +1289,7 @@
         <div id="detail-media-box-${p.id}" class="relative bg-zinc-900 flex flex-col justify-between p-3 min-h-[340px] md:min-h-[470px] select-none">
           <div class="flex items-center justify-between gap-2 z-10">
             <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#121215]/90 text-white">
-              ${p.category}
+              ${catLabel}
             </span>
             <span data-detail-counter class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/85 text-[#E8C68E]">
               ${slideInfo.item.label} (${slideInfo.safeIdx + 1}/${slideInfo.total})
@@ -1437,7 +1442,8 @@
     window.renderProducts = () => {
       const search = document.getElementById("search-input").value.toLowerCase();
       const filtered = products.filter(p => {
-        const matchCat = selectedCategory === "Todos" || p.category === selectedCategory;
+        const normCat = normalizeCategoryName(p.category);
+        const matchCat = selectedCategory === "Todos" || normCat === selectedCategory;
         const matchText = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
         return matchCat && matchText;
       });
@@ -1460,6 +1466,7 @@
         const isOut = p.stock === "Sin stock";
         const likesCount = getProductLikes(p);
         const liked = hasUserLiked(p.id);
+        const catLabel = normalizeCategoryName(p.category);
 
         const cIdx = cardSlideState[p.id] || 0;
         const slideInfo = renderSlideBoxHTML(p, cIdx, "card");
@@ -1482,7 +1489,7 @@
                   </button>
                 ` : ""}
                 <span class="absolute top-2.5 left-2.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#121215]/90 text-white shadow-xs">
-                  ${p.category}
+                  ${catLabel}
                 </span>
                 ${hasDiscount ? `
                   <span class="absolute top-2.5 right-2.5 text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#8B467C] text-white shadow-xs">
@@ -1859,7 +1866,7 @@
       if (!p) return;
       document.getElementById("prod-id").value = p.id;
       document.getElementById("prod-name").value = p.name;
-      document.getElementById("prod-category").value = p.category;
+      document.getElementById("prod-category").value = normalizeCategoryName(p.category);
       document.getElementById("prod-stock").value = p.stock || "En stock";
       document.getElementById("prod-price").value = p.price || "";
       document.getElementById("prod-old-price").value = p.oldPrice || "";
@@ -1904,11 +1911,12 @@
         const imgCount = splitMediaList(p.image).length;
         const vidCount = splitMediaList(p.video).length;
         const displayP = getDisplayPriceForProduct(p);
+        const catLabel = normalizeCategoryName(p.category);
         return `
           <div class="flex items-center justify-between p-2.5 bg-zinc-50 border rounded-lg text-xs">
             <div>
               <p class="font-bold">${p.name} ${imgCount > 1 ? `(${imgCount} fotos)` : ""} ${vidCount > 0 ? `🎥 (${vidCount})` : ""} · ♥ ${getProductLikes(p)}</p>
-              <p class="text-zinc-500">${p.category} · ${formatARS(displayP)}</p>
+              <p class="text-zinc-500">${catLabel} · ${formatARS(displayP)}</p>
             </div>
             <div class="flex gap-2">
               <button onclick="editProduct('${p.id}')" class="px-2.5 py-1 bg-amber-100 text-amber-800 font-bold rounded">Editar</button>
