@@ -149,28 +149,42 @@
       </div>
     </div>
 
-    <!-- Filtros: Todos + menú de tres rayitas con categorías -->
-    <div class="relative flex items-center gap-2 pb-3 mb-6">
-      <button id="btn-cat-todos" onclick="selectCategory('Todos')"
-        class="px-4 py-2 rounded-full text-xs font-bold bg-[#121215] text-white shadow-xs transition">
-        Todos
-      </button>
-
-      <div class="relative">
-        <button id="btn-cat-menu" type="button" onclick="toggleCategoryMenu()"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white text-[#121215] border border-zinc-300 hover:bg-zinc-100 transition shadow-2xs">
-          <span class="text-sm leading-none font-extrabold">≡</span>
-          <span id="active-cat-label">Categorías</span>
+    <!-- Filtros: Todos + menú de tres rayitas con categorías + selector de orden -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-6">
+      <div class="relative flex items-center gap-2">
+        <button id="btn-cat-todos" onclick="selectCategory('Todos')"
+          class="px-4 py-2 rounded-full text-xs font-bold bg-[#121215] text-white shadow-xs transition">
+          Todos
         </button>
 
-        <div id="category-dropdown"
-          class="hidden absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-zinc-200 py-2 z-30">
-          <button onclick="selectCategory('Todos')" class="w-full text-left px-4 py-2.5 text-xs font-bold hover:bg-zinc-100 text-[#121215]">Todos</button>
-          <button onclick="selectCategory('Figuras')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Figuras</button>
-          <button onclick="selectCategory('Vasos y mates')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Vasos y mates</button>
-          <button onclick="selectCategory('Juguetes articulados')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Juguetes articulados</button>
-          <button onclick="selectCategory('Otros')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Otros</button>
+        <div class="relative">
+          <button id="btn-cat-menu" type="button" onclick="toggleCategoryMenu()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-white text-[#121215] border border-zinc-300 hover:bg-zinc-100 transition shadow-2xs">
+            <span class="text-sm leading-none font-extrabold">≡</span>
+            <span id="active-cat-label">Categorías</span>
+          </button>
+
+          <div id="category-dropdown"
+            class="hidden absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-zinc-200 py-2 z-30">
+            <button onclick="selectCategory('Todos')" class="w-full text-left px-4 py-2.5 text-xs font-bold hover:bg-zinc-100 text-[#121215]">Todos</button>
+            <button onclick="selectCategory('Figuras')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Figuras</button>
+            <button onclick="selectCategory('Vasos y mates')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Vasos y mates</button>
+            <button onclick="selectCategory('Juguetes articulados')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Juguetes articulados</button>
+            <button onclick="selectCategory('Otros')" class="w-full text-left px-4 py-2.5 text-xs font-semibold hover:bg-zinc-100 text-zinc-700">Otros</button>
+          </div>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sort-select" class="text-xs font-bold text-zinc-600">Ordenar:</label>
+        <select id="sort-select" onchange="setSortOrder(this.value)"
+                class="px-3.5 py-2 rounded-full text-xs font-bold bg-white text-[#121215] border border-zinc-300 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#8B467C] transition shadow-2xs">
+          <option value="uploaded" selected>Orden de carga</option>
+          <option value="az">De la A a la Z</option>
+          <option value="za">De la Z a la A</option>
+          <option value="price-desc">Mayor precio a menor</option>
+          <option value="price-asc">Menor precio a mayor</option>
+        </select>
       </div>
     </div>
 
@@ -467,7 +481,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, orderBy, increment, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, increment, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCsCXWQjhFekkklIlM6CKwAd1dnt5wxnjA",
@@ -488,6 +502,7 @@
 
     let products = [];
     let selectedCategory = "Todos";
+    let sortOrder = "uploaded";
     let isAdminLoggedIn = false;
     let cart = JSON.parse(localStorage.getItem("alemancin_cart") || "[]");
     let likedIds = JSON.parse(localStorage.getItem("alemancin_liked_ids") || "[]");
@@ -945,6 +960,34 @@
       return "Otros";
     }
 
+    function getCreatedOrderValue(prod) {
+      const ts = Number(prod?.createdAt || 0);
+      return isFinite(ts) ? ts : 0;
+    }
+
+    function getSortedProducts(list) {
+      const copy = [...list];
+      if (sortOrder === "az") {
+        return copy.sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "es", { sensitivity: "base" }));
+      }
+      if (sortOrder === "za") {
+        return copy.sort((a, b) => String(b.name || "").localeCompare(String(a.name || ""), "es", { sensitivity: "base" }));
+      }
+      if (sortOrder === "price-desc") {
+        return copy.sort((a, b) => getDisplayPriceForProduct(b) - getDisplayPriceForProduct(a));
+      }
+      if (sortOrder === "price-asc") {
+        return copy.sort((a, b) => getDisplayPriceForProduct(a) - getDisplayPriceForProduct(b));
+      }
+      // Orden de carga: respeta el orden en que fueron subidos (más recientes primero o por createdAt)
+      return copy.sort((a, b) => getCreatedOrderValue(b) - getCreatedOrderValue(a));
+    }
+
+    window.setSortOrder = (newOrder) => {
+      sortOrder = newOrder || "uploaded";
+      renderProducts();
+    };
+
     window.toggleCategoryMenu = () => {
       document.getElementById("category-dropdown")?.classList.toggle("hidden");
     };
@@ -991,7 +1034,7 @@
       renderProducts();
     };
 
-    const q = query(collection(db, "productos"), orderBy("name"));
+    const q = collection(db, "productos");
     onSnapshot(q, (snapshot) => {
       products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       renderProducts();
@@ -1447,18 +1490,19 @@
         const matchText = p.name.toLowerCase().includes(search) || (p.desc || "").toLowerCase().includes(search);
         return matchCat && matchText;
       });
+      const ordered = getSortedProducts(filtered);
 
-      document.getElementById("product-count").textContent = `Mostrando ${filtered.length} producto(s) · Precios en ARS · Elegí una medida para ver su precio al instante`;
+      document.getElementById("product-count").textContent = `Mostrando ${ordered.length} producto(s) · Precios en ARS · Elegí una medida para ver su precio al instante`;
       const grid = document.getElementById("products-grid");
 
-      if (filtered.length === 0) {
+      if (ordered.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-zinc-200 text-zinc-500 text-sm">
           Todavía no hay productos cargados en esta sección. ¡Volvé pronto!
         </div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
+      grid.innerHTML = ordered.map(p => {
         const initialPrice = getDisplayPriceForProduct(p);
         const variants = parseVariants(p.variants, initialPrice);
         const hasDiscount = p.oldPrice && Number(p.oldPrice) > initialPrice;
@@ -1850,7 +1894,8 @@
         image: imgs.length > 1 ? imgs : (imgs[0] || ""),
         video: vids.length > 1 ? vids : (vids[0] || ""),
         desc: document.getElementById("prod-desc").value.trim(),
-        likes: existingProd ? Number(existingProd.likes || 0) : 0
+        likes: existingProd ? Number(existingProd.likes || 0) : 0,
+        createdAt: existingProd && existingProd.createdAt ? existingProd.createdAt : Date.now()
       };
 
       if (id) {
@@ -1907,7 +1952,8 @@
 
     function renderAdminList() {
       const list = document.getElementById("admin-products-list");
-      list.innerHTML = products.map(p => {
+      const orderedAdmin = getSortedProducts(products);
+      list.innerHTML = orderedAdmin.map(p => {
         const imgCount = splitMediaList(p.image).length;
         const vidCount = splitMediaList(p.video).length;
         const displayP = getDisplayPriceForProduct(p);
