@@ -441,19 +441,22 @@
                       class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50"></textarea>
           </div>
 
-          <!-- Subida directa de VIDEO(S) -->
+          <!-- Subida directa de VARIOS VIDEOS (hasta 95 MB c/u) -->
           <div class="sm:col-span-2 bg-white p-3 rounded-lg border border-zinc-200 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="text-xs font-bold">🎥 Video(s) 360° opcional (MP4, MOV, WEBM)</label>
-              <label class="cursor-pointer bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+              <div>
+                <label class="text-xs font-bold">🎥 Videos del modelo (podés subir 2, 3 o más · MP4, MOV, WEBM)</label>
+                <p class="text-[10px] text-zinc-500">Seleccioná varios juntos o tocá el botón varias veces para sumar más videos (hasta 95 MB c/u).</p>
+              </div>
+              <label class="cursor-pointer bg-[#8B467C] hover:bg-[#9D508C] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shrink-0">
                 <span>+ Subir video(s) desde mi dispositivo</span>
-                <input type="file" accept="video/*" multiple class="hidden" onchange="uploadMultipleMediaToGitHub(this, 'video')" />
+                <input type="file" accept="video/*,.mp4,.mov,.webm,.m4v" multiple class="hidden" onchange="uploadMultipleMediaToGitHub(this, 'video')" />
               </label>
             </div>
             <p id="vid-upload-status" class="text-[11px] font-semibold text-[#8B467C]"></p>
             <div id="admin-videos-preview" class="flex flex-wrap gap-2"></div>
-            <textarea id="prod-video" rows="1" oninput="renderAdminMediaPreviews()"
-                      placeholder="Opcional: se completa solo al subir uno o más videos"
+            <textarea id="prod-video" rows="2" oninput="renderAdminMediaPreviews()"
+                      placeholder="Se completan solos al subir uno o varios videos (uno por línea o separados por coma)"
                       class="w-full px-3 py-1.5 text-xs border rounded-lg bg-zinc-50"></textarea>
           </div>
 
@@ -501,6 +504,7 @@
     const GITHUB_REPO = "Alemancin3D/Alemancin-tienda";
     const WHATSAPP_NUMBER = "5491122373081";
     const FALLBACK_IMG = "https://placehold.co/900x700/18171D/E8C68E?text=Impresiones+3D+Alemancin";
+    const MAX_MEDIA_MB = 95;
 
     let products = [];
     let selectedCategory = "Todos";
@@ -514,7 +518,7 @@
     const detailSlideState = {};
     let lightboxState = { prodId: null, index: 0 };
 
-    // Música suave de ascensor con Web Audio API (activada al tocar el parlantecito)
+    // Música suave de ascensor con Web Audio API
     let audioCtx = null;
     let musicTimer = null;
     let isMusicPlaying = false;
@@ -649,7 +653,7 @@
             label: imgs.length > 1 ? `Foto ${idx + 1}` : "Foto"
           });
         });
-      } else {
+      } else if (vids.length === 0) {
         items.push({
           type: "image",
           url: FALLBACK_IMG,
@@ -661,7 +665,7 @@
         items.push({
           type: "video",
           url,
-          label: vids.length > 1 ? `Video ${idx + 1}` : "Video 360°"
+          label: vids.length > 1 ? `Video ${idx + 1}` : "Video"
         });
       });
 
@@ -692,10 +696,16 @@
       const vidBox = document.getElementById("admin-videos-preview");
       if (vidBox) {
         vidBox.innerHTML = vids.map((url, idx) => `
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 border border-zinc-300 text-[11px] font-bold text-zinc-800">
-            <span>🎥 Video ${idx + 1}</span>
+          <div class="relative w-24 h-16 rounded-lg overflow-hidden border border-zinc-300 bg-black">
+            <video src="${url}" muted playsinline preload="metadata" class="w-full h-full object-cover opacity-85"></video>
             <button type="button" onclick="removeAdminMediaUrl('prod-video', ${idx})"
-                    class="text-rose-600 hover:underline font-extrabold">✕</button>
+                    title="Quitar video"
+                    class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 text-white text-[10px] font-bold flex items-center justify-center hover:bg-rose-600">
+              ✕
+            </button>
+            <span class="absolute bottom-0 left-0 right-0 bg-black/75 text-[#E8C68E] text-[9px] font-extrabold text-center py-0.5">
+              🎥 Video #${idx + 1}
+            </span>
           </div>
         `).join("");
       }
@@ -731,13 +741,15 @@
 
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        if (file.size > 24 * 1024 * 1024) {
-          alert(`"${file.name}" pesa más de 24 MB y se omitió.`);
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+
+        if (file.size > MAX_MEDIA_MB * 1024 * 1024) {
+          alert(`"${file.name}" pesa ${sizeMB} MB y supera el tope de ${MAX_MEDIA_MB} MB por archivo de GitHub.`);
           continue;
         }
 
         if (statusEl) {
-          statusEl.textContent = `Subiendo ${i + 1} de ${files.length}: "${file.name}"...`;
+          statusEl.textContent = `Subiendo ${i + 1} de ${files.length}: "${file.name}" (${sizeMB} MB)...`;
         }
 
         try {
@@ -1173,7 +1185,7 @@
           : `event.stopPropagation(); setCardSlide('${prod.id}', ${safeIdx + 1})`;
 
       const mediaClickFn = isLightbox
-        ? (hasMultiple ? `event.stopPropagation(); stepLightboxSlide(1)` : "")
+        ? (item.type === "image" && hasMultiple ? `event.stopPropagation(); stepLightboxSlide(1)` : "")
         : scope === "detail"
           ? `event.stopPropagation(); openMediaLightbox('${prod.id}', ${safeIdx})`
           : `openProductDetail('${prod.id}')`;
@@ -1181,7 +1193,7 @@
       const mediaTag = item.type === "video"
         ? `<video src="${item.url}" ${isLightbox ? "controls autoplay" : "autoplay muted"} loop playsinline
                   ${mediaClickFn ? `onclick="${mediaClickFn}"` : ""}
-                  class="${isLightbox ? "max-h-[76vh] max-w-full w-auto h-auto rounded-2xl shadow-2xl" : "w-full h-full object-cover"} ${hasMultiple || scope === "detail" ? "cursor-pointer" : ""}"></video>`
+                  class="${isLightbox ? "max-h-[76vh] max-w-full w-auto h-auto rounded-2xl shadow-2xl" : "w-full h-full object-cover"} ${scope === "detail" ? "cursor-pointer" : ""}"></video>`
         : `<img src="${item.url}" alt="${prod.name} - ${item.label}"
                 ${mediaClickFn ? `onclick="${mediaClickFn}"` : ""}
                 title="${scope === "detail" ? "Tocá para ver en pantalla completa" : ""}"
@@ -1328,7 +1340,7 @@
         <div onclick="event.stopPropagation()" class="w-full flex flex-col items-center gap-1.5">
           ${info.thumbsHTML}
           <p class="text-[11px] text-zinc-400 text-center">
-            ${info.hasMultiple ? "Usá las flechas, miniaturas o tocá la imagen para pasar · " : ""}Tocá afuera o la ✕ para volver
+            ${info.hasMultiple ? "Usá las flechas o miniaturas para pasar · " : ""}Tocá afuera o la ✕ para volver
           </p>
         </div>
       `;
